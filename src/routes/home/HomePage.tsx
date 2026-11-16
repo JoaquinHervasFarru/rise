@@ -27,7 +27,7 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-8 py-8">
       <h1 className="text-2xl">¿Qué necesitas recuperar?</h1>
-      <p className="mt-1 text-muted">Reclaim nunca escribe en el disco de origen: todo se lee en modo de solo lectura.</p>
+      <p className="mt-1 text-muted">La app nunca escribe en el disco de origen: todo se lee en modo de solo lectura.</p>
 
       <div className="mt-6 grid grid-cols-3 gap-3">
         {actions.map(({ to, icon: Icon, title, text }) => (

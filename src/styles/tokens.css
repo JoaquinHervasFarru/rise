@@ -1,5 +1,5 @@
 /*
- * Variables de diseño de Reclaim.
+ * Variables de diseño de Rise from the Graveyard.
  * Los componentes usan SIEMPRE los nombres semánticos (surface, text, accent…),
  * nunca valores crudos. El tema se cambia con <html data-theme="dark|light">.
  */

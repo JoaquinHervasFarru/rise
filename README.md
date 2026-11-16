@@ -1,22 +1,39 @@
-# Reclaim
+# Rise from the Graveyard
 
 Aplicación de escritorio para recuperar archivos de discos, tarjetas e imágenes de disco.
-Nombre provisional. Estado: esqueleto del proyecto con interfaz sobre datos simulados.
+Estado: esqueleto del proyecto con interfaz sobre datos simulados.
 
 **Stack:** Tauri 2 · Rust · React · TypeScript · Tailwind CSS · SQLite
 
-## Requisitos
+## Preparar el equipo
 
-- [Node.js](https://nodejs.org) 22 o superior
-- [Rust](https://rustup.rs) estable
-- macOS: Xcode Command Line Tools (`xcode-select --install`)
-- Windows: Microsoft C++ Build Tools y WebView2 (incluido en Windows 11)
+En macOS o Linux, un solo comando revisa los requisitos, ofrece instalar lo que falte
+(pidiendo confirmación antes de cada instalación) y descarga las dependencias del proyecto:
+
+```bash
+bash scripts/setup.sh
+```
+
+Para revisar sin instalar nada:
+
+```bash
+bash scripts/setup.sh --check
+```
+
+Requisitos que comprueba:
+
+- Git
+- macOS: Xcode Command Line Tools
+- [Node.js](https://nodejs.org) 22.12 o superior
+- [Rust](https://rustup.rs) 1.85 o superior
 - Linux: las [dependencias de sistema de Tauri](https://tauri.app/start/prerequisites/#linux)
+
+En Windows hay que instalarlos a mano: Node.js, Rust y Microsoft C++ Build Tools
+(WebView2 ya viene con Windows 11).
 
 ## Ejecutar en local
 
 ```bash
-npm install
 npm run tauri dev      # abre la app de escritorio con recarga en caliente
 ```
 
@@ -32,7 +49,7 @@ npm run dev
 npm run tauri build
 ```
 
-El resultado queda en `target/release/bundle/`: un `Reclaim.app` y un `.dmg` en macOS,
+El resultado queda en `target/release/bundle/`: un `Rise from the Graveyard.app` y un `.dmg` en macOS,
 o un instalador `.exe` en Windows. Se instala y se abre con doble clic, sin Node ni Rust.
 
 Para que GitHub la compile sola en cada push (macOS y Windows), copia

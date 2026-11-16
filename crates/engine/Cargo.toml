@@ -1,5 +1,5 @@
 [package]
-name = "reclaim-engine"
+name = "rise-engine"
 description = "Motor de recuperación: lectura de bloques, sistemas de archivos y reconstrucción por firmas."
 version.workspace = true
 edition.workspace = true

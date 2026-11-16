@@ -2604,31 +2604,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
-name = "reclaim"
-version = "0.1.0"
-dependencies = [
- "log",
- "reclaim-engine",
- "rusqlite",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-log",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "reclaim-engine"
-version = "0.1.0"
-dependencies = [
- "log",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2754,6 +2729,31 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rise"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rise-engine",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-log",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rise-engine"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

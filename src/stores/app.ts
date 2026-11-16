@@ -16,7 +16,7 @@ interface AppState {
 
 function readTheme(): Theme {
   try {
-    return localStorage.getItem('reclaim.theme') === 'light' ? 'light' : 'dark'
+    return localStorage.getItem('rise.theme') === 'light' ? 'light' : 'dark'
   } catch {
     return 'dark'
   }
@@ -25,7 +25,7 @@ function readTheme(): Theme {
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   try {
-    localStorage.setItem('reclaim.theme', theme)
+    localStorage.setItem('rise.theme', theme)
   } catch {
     /* almacenamiento no disponible: el tema simplemente no se recuerda */
   }

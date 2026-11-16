@@ -1,19 +1,19 @@
 [package]
-name = "reclaim"
-description = "Reclaim — recuperación de datos"
+name = "rise"
+description = "Rise from the Graveyard — recuperación de datos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "reclaim_lib"
+name = "rise_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2" }
 
 [dependencies]
-reclaim-engine = { path = "../crates/engine" }
+rise-engine = { path = "../crates/engine" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

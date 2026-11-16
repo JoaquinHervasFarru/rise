@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Reclaim",
+  "productName": "Rise from the Graveyard",
   "version": "0.1.0",
-  "identifier": "app.reclaim.desktop",
+  "identifier": "app.risefromthegraveyard.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Reclaim",
+        "title": "Rise from the Graveyard",
         "width": 1180,
         "height": 760,
         "resizable": true,

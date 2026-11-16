@@ -54,7 +54,7 @@ mod tests {
 
     #[test]
     fn reads_within_bounds_and_rejects_overflow() {
-        let path = std::env::temp_dir().join(format!("reclaim-io-{}.img", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rise-io-{}.img", std::process::id()));
         File::create(&path).unwrap().write_all(&[7u8; 1024]).unwrap();
 
         let mut src = ImageSource::open(&path).unwrap();

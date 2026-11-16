@@ -41,11 +41,14 @@ export function AppShell() {
   return (
     <div className="flex h-full">
       <aside className="flex w-(--sidebar-width) shrink-0 flex-col border-r border-border bg-surface">
-        <div className="drag-region flex h-14 items-center gap-2.5 px-4">
+        <div className="drag-region flex h-16 items-center gap-2.5 px-4">
           <div className="grid size-7 place-items-center rounded-md bg-accent text-on-accent">
             <LifeBuoy size={16} strokeWidth={2.4} />
           </div>
-          <span className="text-lg font-semibold tracking-tight">Reclaim</span>
+          <div className="leading-none">
+            <div className="text-lg font-semibold tracking-tight">Rise</div>
+            <div className="mt-0.5 text-2xs font-medium text-subtle">from the Graveyard</div>
+          </div>
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 px-2.5 pt-2" aria-label="Principal">

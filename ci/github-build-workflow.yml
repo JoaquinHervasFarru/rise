@@ -22,13 +22,13 @@ jobs:
             args: --target universal-apple-darwin
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
             bundle: target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            artifact: Reclaim-macOS
+            artifact: Rise-macOS
           - name: Windows (x64)
             os: windows-latest
             args: ''
             rust-targets: ''
             bundle: target/release/bundle/nsis/*.exe
-            artifact: Reclaim-Windows
+            artifact: Rise-Windows
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:

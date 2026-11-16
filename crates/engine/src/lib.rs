@@ -1,4 +1,4 @@
-//! Motor de recuperación de Reclaim.
+//! Motor de recuperación de Rise from the Graveyard.
 //!
 //! Independiente de la UI: todo se prueba contra imágenes de disco en `fixtures/`.
 //! Regla de oro: el origen se abre SIEMPRE en solo lectura.

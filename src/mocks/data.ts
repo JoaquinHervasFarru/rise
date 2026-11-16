@@ -539,7 +539,7 @@ export const logs: LogEntry[] = (
 
 export const settings: Settings = {
   theme: 'dark',
-  tempStoragePath: '/Volumes/Rescate/.reclaim-tmp',
+  tempStoragePath: '/Volumes/Rescate/.rise-tmp',
   minFileSize: 4 * KB,
   detectDriveFailure: true,
   pauseOnDriveFailure: true,
