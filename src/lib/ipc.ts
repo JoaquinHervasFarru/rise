@@ -7,7 +7,7 @@
  */
 import * as mock from '@/mocks'
 import type {
-  CloneJob, Device, FileExtent, FileSignature, FoundFile, HexDump, LogEntry,
+  CloneJob, Device, FileExtent, FileSignature, FoundFile, HealthCheck, HexDump, LogEntry,
   RecoveryItem, RecoveryJob, Scan, ScanProgress, Settings,
 } from '@/types'
 
@@ -44,5 +44,8 @@ export const api = {
   listCloneJobs: (): Promise<CloneJob[]> => delay(mock.cloneJobs),
   listLogs: (scanId?: string): Promise<LogEntry[]> =>
     delay(scanId ? mock.logs.filter((l) => l.scanId === scanId) : mock.logs),
+  /** Último informe de salud de un disco, si se ha analizado alguna vez. */
+  getHealthCheck: (deviceId: string): Promise<HealthCheck | undefined> =>
+    delay(mock.healthChecks.find((h) => h.deviceId === deviceId)),
   getSettings: (): Promise<Settings> => delay(mock.settings),
 }

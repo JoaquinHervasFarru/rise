@@ -36,6 +36,9 @@
   --color-cat-document: var(--cat-document);
   --color-cat-archive: var(--cat-archive);
   --color-cat-other: var(--cat-other);
+  --color-map-ok: var(--map-ok);
+  --color-map-slow: var(--map-slow);
+  --color-map-unreadable: var(--map-unreadable);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

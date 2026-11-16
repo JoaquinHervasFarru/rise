@@ -1,6 +1,7 @@
 import { createHashRouter, RouterProvider } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { ClonePage } from '@/routes/clone/ClonePage'
+import { HealthPage } from '@/routes/health/HealthPage'
 import { HomePage } from '@/routes/home/HomePage'
 import { RecoveryPage } from '@/routes/recovery/RecoveryPage'
 import { ResultsPage } from '@/routes/results/ResultsPage'
@@ -24,6 +25,8 @@ const router = createHashRouter([
       { path: 'scans/:scanId/results', element: <ResultsPage /> },
       { path: 'scans/:scanId/recover', element: <RecoveryPage /> },
       { path: 'clone', element: <ClonePage /> },
+      { path: 'health', element: <HealthPage /> },
+      { path: 'health/:deviceId', element: <HealthPage /> },
       { path: 'logs', element: <LogsPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],

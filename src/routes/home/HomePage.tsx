@@ -1,4 +1,4 @@
-import { ArrowRight, Copy, HardDrive, History } from 'lucide-react'
+import { Activity, ArrowRight, Copy, HardDrive, History } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DriveRow } from '@/components/DriveRow'
 import { Badge, type Tone } from '@/components/ui/Badge'
@@ -11,6 +11,7 @@ import type { ScanStatus } from '@/types'
 const actions = [
   { to: '/source', icon: HardDrive, title: 'Recuperar archivos', text: 'Escanea un disco, una tarjeta o una imagen y recupera lo que encuentres.' },
   { to: '/scans', icon: History, title: 'Ver escaneos guardados', text: 'Reabre resultados anteriores sin volver a escanear.' },
+  { to: '/health', icon: Activity, title: 'Salud del disco', text: 'Comprueba si un disco está fallando antes de confiarle tus datos.' },
   { to: '/clone', icon: Copy, title: 'Clonar disco', text: 'Copia un disco que está fallando a una imagen antes de trabajar con él.' },
 ]
 
@@ -29,7 +30,7 @@ export function HomePage() {
       <h1 className="text-2xl">¿Qué necesitas recuperar?</h1>
       <p className="mt-1 text-muted">La app nunca escribe en el disco de origen: todo se lee en modo de solo lectura.</p>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         {actions.map(({ to, icon: Icon, title, text }) => (
           <Link key={to} to={to} className="card group p-4 transition-colors hover:border-border-strong hover:bg-surface-raised">
             <div className="mb-3 grid size-9 place-items-center rounded-md bg-accent-soft text-accent">

@@ -37,3 +37,6 @@ export const categoryLabel: Record<FileCategory, string> = {
   archive: 'Archivos comprimidos',
   other: 'Otros',
 }
+
+export const healthLabel = { good: 'En buen estado', warning: 'Con avisos', failing: 'Fallando' } as const
+export const segmentLabel = { ok: 'Normal', slow: 'Lento', unreadable: 'Ilegible' } as const

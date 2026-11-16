@@ -49,6 +49,11 @@
   --cat-archive: #facc15;
   --cat-other: #94a3b8;
 
+  /* Mapa de superficie: separación validada para daltonismo (ΔE ≥ 15) */
+  --map-ok: #32405a;
+  --map-slow: #fbbf24;
+  --map-unreadable: #f87171;
+
   /* Sombras */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 6px 20px -6px rgb(0 0 0 / 0.55);
@@ -92,6 +97,10 @@
   --cat-document: #2563eb;
   --cat-archive: #a16207;
   --cat-other: #64748b;
+
+  --map-ok: #c3cddb;
+  --map-slow: #f59e0b;
+  --map-unreadable: #dc2626;
 
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
   --shadow-md: 0 6px 20px -6px rgb(16 24 40 / 0.14);

@@ -1,7 +1,9 @@
 # Rise from the Graveyard
 
 Aplicación de escritorio para recuperar archivos de discos, tarjetas e imágenes de disco.
-Estado: esqueleto del proyecto con interfaz sobre datos simulados.
+Estado: interfaz sobre datos simulados; el motor de lectura está en construcción.
+
+Herramientas: escaneo rápido, escaneo profundo, archivos borrados, salud del disco y clonado.
 
 **Stack:** Tauri 2 · Rust · React · TypeScript · Tailwind CSS · SQLite
 

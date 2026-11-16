@@ -7,6 +7,7 @@ pub mod carving;
 pub mod clone;
 pub mod error;
 pub mod fs;
+pub mod health;
 pub mod io;
 pub mod partitions;
 pub mod recover;

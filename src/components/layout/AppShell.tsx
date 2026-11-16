@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Copy, HardDrive, History, Home, LifeBuoy, Moon, ScrollText, Settings, Sun } from 'lucide-react'
+import { Activity, Copy, HardDrive, History, Home, LifeBuoy, Moon, ScrollText, Settings, Sun } from 'lucide-react'
 import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useApp } from '@/stores/app'
@@ -8,6 +8,7 @@ const nav = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
   { to: '/source', label: 'Recuperar archivos', icon: HardDrive },
   { to: '/scans', label: 'Escaneos guardados', icon: History },
+  { to: '/health', label: 'Salud del disco', icon: Activity },
   { to: '/clone', label: 'Clonar disco', icon: Copy },
 ]
 

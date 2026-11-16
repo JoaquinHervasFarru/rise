@@ -156,3 +156,52 @@ export interface HexDump {
   offset: number
   bytes: number[]
 }
+
+// ───────────────────────── Salud del disco ─────────────────────────
+
+export type SegmentStatus = 'ok' | 'slow' | 'unreadable'
+
+/** Un tramo contiguo del disco medido durante la prueba de superficie. */
+export interface SurfaceSegment {
+  index: number
+  startByte: number
+  endByte: number
+  /** Velocidad media de lectura en bytes/s; 0 si no se pudo leer. */
+  bytesPerSecond: number
+  status: SegmentStatus
+  readErrors: number
+}
+
+export interface SmartAttribute {
+  id: number
+  name: string
+  value: string
+  status: Health
+  hint: string
+}
+
+export interface SmartReport {
+  passed: boolean
+  temperatureC: number | null
+  powerOnHours: number | null
+  powerCycles: number | null
+  attributes: SmartAttribute[]
+}
+
+export interface HealthCheck {
+  id: string
+  deviceId: string
+  status: JobStatus
+  verdict: Health
+  summary: string
+  startedAt: string
+  finishedAt: string | null
+  /** null cuando el dispositivo no expone S.M.A.R.T. (tarjetas SD, muchos USB). */
+  smart: SmartReport | null
+  segments: SurfaceSegment[]
+  avgBytesPerSecond: number
+  minBytesPerSecond: number
+  slowSegments: number
+  unreadableSegments: number
+  readErrors: number
+}
