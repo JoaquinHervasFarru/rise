@@ -1,0 +1,14 @@
+//! Motor de recuperación de Reclaim.
+//!
+//! Independiente de la UI: todo se prueba contra imágenes de disco en `fixtures/`.
+//! Regla de oro: el origen se abre SIEMPRE en solo lectura.
+
+pub mod carving;
+pub mod clone;
+pub mod error;
+pub mod fs;
+pub mod io;
+pub mod partitions;
+pub mod recover;
+
+pub use error::{EngineError, Result};

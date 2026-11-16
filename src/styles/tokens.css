@@ -1,0 +1,120 @@
+/*
+ * Variables de diseño de Reclaim.
+ * Los componentes usan SIEMPRE los nombres semánticos (surface, text, accent…),
+ * nunca valores crudos. El tema se cambia con <html data-theme="dark|light">.
+ */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Superficies: de más profunda a más elevada */
+  --bg: #0b0f17;
+  --surface: #111723;
+  --surface-raised: #171f2e;
+  --surface-hover: #1d2738;
+  --surface-sunken: #080b11;
+
+  /* Bordes */
+  --border: #222c3d;
+  --border-strong: #32405a;
+
+  /* Texto */
+  --text: #e8edf5;
+  --text-muted: #9aa7bd;
+  --text-subtle: #66738a;
+  --text-on-accent: #04201f;
+
+  /* Marca / acción principal */
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgb(45 212 191 / 0.12);
+  --accent-ring: rgb(45 212 191 / 0.45);
+
+  /* Estados */
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgb(251 191 36 / 0.13);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.13);
+  --info: #60a5fa;
+  --info-soft: rgb(96 165 250 / 0.13);
+
+  /* Categorías de archivo */
+  --cat-image: #f472b6;
+  --cat-video: #a78bfa;
+  --cat-audio: #fb923c;
+  --cat-document: #60a5fa;
+  --cat-archive: #facc15;
+  --cat-other: #94a3b8;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 6px 20px -6px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.65);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #eef2f7;
+  --surface-sunken: #e9edf3;
+
+  --border: #dfe5ee;
+  --border-strong: #c3cddb;
+
+  --text: #111827;
+  --text-muted: #4b5a70;
+  --text-subtle: #7b889c;
+  --text-on-accent: #ffffff;
+
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-soft: rgb(13 148 136 / 0.1);
+  --accent-ring: rgb(13 148 136 / 0.35);
+
+  --success: #15803d;
+  --success-soft: rgb(21 128 61 / 0.1);
+  --warning: #b45309;
+  --warning-soft: rgb(180 83 9 / 0.1);
+  --danger: #dc2626;
+  --danger-soft: rgb(220 38 38 / 0.09);
+  --info: #2563eb;
+  --info-soft: rgb(37 99 235 / 0.09);
+
+  --cat-image: #db2777;
+  --cat-video: #7c3aed;
+  --cat-audio: #ea580c;
+  --cat-document: #2563eb;
+  --cat-archive: #a16207;
+  --cat-other: #64748b;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 6px 20px -6px rgb(16 24 40 / 0.14);
+  --shadow-lg: 0 24px 48px -12px rgb(16 24 40 / 0.2);
+}
+
+:root {
+  /* Tipografía */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Medidas de la estructura */
+  --sidebar-width: 232px;
+  --titlebar-height: 44px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
