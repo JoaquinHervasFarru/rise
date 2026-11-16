@@ -12,6 +12,7 @@ interface AppState {
   loaded: boolean
   load: () => Promise<void>
   toggleTheme: () => void
+  removeScan: (id: string) => Promise<void>
 }
 
 function readTheme(): Theme {
@@ -42,6 +43,10 @@ export const useApp = create<AppState>((set, get) => ({
     set({ loading: true })
     const [devices, scans] = await Promise.all([api.listDevices(), api.listScans()])
     set({ devices, scans, loading: false, loaded: true })
+  },
+  removeScan: async (id) => {
+    await api.deleteScan(id)
+    set({ scans: get().scans.filter((s) => s.id !== id) })
   },
   toggleTheme: () => {
     const theme = get().theme === 'dark' ? 'light' : 'dark'

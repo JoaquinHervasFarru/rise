@@ -23,7 +23,7 @@ export function DriveRow({ device, volumes }: { device: Device; volumes: Device[
           <Icon size={17} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="truncate font-medium">{device.name}</span>
             {device.health !== 'good' && (
               <Badge tone="warning"><AlertTriangle size={11} /> Lecturas lentas</Badge>
@@ -33,20 +33,20 @@ export function DriveRow({ device, volumes }: { device: Device; volumes: Device[
             {connectionLabel[device.connection]} · <span className="num">{device.path}</span>
           </div>
         </div>
-        <span className="num text-muted">{formatBytes(device.sizeBytes)}</span>
+        <span className="num shrink-0 text-muted">{formatBytes(device.sizeBytes)}</span>
       </div>
 
       {volumes.map((v) => (
-        <div key={v.id} className="mt-2.5 ml-12 flex items-center gap-3 text-sm">
-          <span className="w-36 truncate text-muted">{v.name}</span>
+        <div key={v.id} className="mt-2.5 ml-12 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="truncate text-muted sm:w-36">{v.name}</span>
           <Badge>{v.fileSystem}</Badge>
           {v.isBootVolume && <Badge tone="info">Arranque</Badge>}
-          <div className="ml-auto w-32">
+          <div className="ml-auto hidden w-32 md:block">
             {v.usedBytes != null && (
               <ProgressBar value={v.usedBytes / v.sizeBytes} tone="muted" label={`Espacio usado en ${v.name}`} />
             )}
           </div>
-          <span className="num w-40 text-right text-xs text-subtle">
+          <span className="num ml-auto text-right text-xs text-subtle md:ml-0 md:w-40">
             {v.usedBytes != null && `${formatBytes(v.usedBytes)} de ${formatBytes(v.sizeBytes)}`}
           </span>
         </div>

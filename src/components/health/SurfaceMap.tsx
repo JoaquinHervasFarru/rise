@@ -25,8 +25,7 @@ export function SurfaceMap({ segments }: { segments: SurfaceSegment[] }) {
   return (
     <div>
       <div
-        className="grid gap-0.5"
-        style={{ gridTemplateColumns: 'repeat(40, minmax(0, 1fr))' }}
+        className="grid grid-cols-20 gap-0.5 sm:grid-cols-40"
         onMouseLeave={() => setHovered(null)}
         role="img"
         aria-label={`Mapa de superficie con ${segments.length} tramos. El detalle de las zonas con problemas está en la tabla inferior.`}
@@ -44,7 +43,7 @@ export function SurfaceMap({ segments }: { segments: SurfaceSegment[] }) {
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-4 text-xs">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
         <ul className="flex shrink-0 items-center gap-4 text-muted">
           {(Object.keys(fill) as SegmentStatus[]).map((status) => (
             <li key={status} className="flex items-center gap-1.5">

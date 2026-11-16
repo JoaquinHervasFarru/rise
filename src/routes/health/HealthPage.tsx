@@ -5,10 +5,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ReadSpeedChart } from '@/components/health/ReadSpeedChart'
 import { SurfaceMap } from '@/components/health/SurfaceMap'
 import { Badge, type Tone } from '@/components/ui/Badge'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { formatBytes, formatCount, formatDate } from '@/lib/format'
 import { api } from '@/lib/ipc'
 import { connectionLabel, healthLabel, segmentLabel } from '@/lib/labels'
 import { useApp } from '@/stores/app'
+import { toast } from '@/stores/toast'
 import type { Health, HealthCheck, SurfaceSegment } from '@/types'
 
 const tone: Record<Health, Tone> = { good: 'success', warning: 'warning', failing: 'danger' }
@@ -72,8 +75,8 @@ export function HealthPage() {
   const zones = check ? problemZones(check.segments) : []
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-8">
-      <h1 className="text-2xl">Salud del disco</h1>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+      <h1 className="text-xl sm:text-2xl">Salud del disco</h1>
       <p className="mt-1 text-muted">
         Lee el disco de principio a fin para localizar zonas lentas o ilegibles y consulta sus indicadores internos.
       </p>
@@ -87,7 +90,7 @@ export function HealthPage() {
             aria-selected={d.id === selected?.id}
             onClick={() => navigate(`/health/${d.id}`)}
             className={clsx(
-              'rounded-md border px-3 py-2 text-left transition-colors',
+              'pressable rounded-md border px-3 py-2 text-left',
               d.id === selected?.id ? 'border-accent bg-accent-soft' : 'border-border bg-surface hover:border-border-strong',
             )}
           >
@@ -99,23 +102,37 @@ export function HealthPage() {
         ))}
       </div>
 
-      {loading && <div className="card mt-6 px-4 py-6 text-muted">Cargando informe…</div>}
+      {loading && (
+        <div className="mt-6 space-y-4" role="status" aria-label="Cargando informe">
+          <Skeleton className="h-20 rounded-lg" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[5.5rem] rounded-lg" />)}
+          </div>
+          <Skeleton className="h-52 rounded-lg" />
+        </div>
+      )}
 
       {!loading && !check && (
-        <div className="card mt-6 px-6 py-10 text-center">
-          <p className="font-medium">Este disco aún no se ha analizado</p>
-          <p className="mt-1 text-sm text-muted">El análisis es de solo lectura y puede pausarse en cualquier momento.</p>
-          <button type="button" className="btn btn-primary mt-4" disabled title="Disponible cuando el motor esté conectado">
-            <Activity size={15} /> Analizar disco
-          </button>
+        <div className="card mt-6">
+          <EmptyState
+            icon={Activity}
+            title="Este disco aún no se ha analizado"
+            action={
+              <button type="button" className="btn btn-primary" onClick={() => toast('El análisis real estará disponible cuando el motor esté conectado', 'info')}>
+                <Activity size={15} /> Analizar disco
+              </button>
+            }
+          >
+            El análisis es de solo lectura y puede pausarse en cualquier momento.
+          </EmptyState>
         </div>
       )}
 
       {check && selected && (
         <>
-          <div className={clsx('mt-6 flex items-start gap-3 rounded-lg border px-4 py-3.5', verdictStyle[check.verdict])}>
+          <div className={clsx('mt-6 flex flex-wrap items-start gap-3 rounded-lg border px-4 py-3.5', verdictStyle[check.verdict])}>
             <VerdictIcon size={20} className="mt-0.5 shrink-0" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-56">
               <div className="font-semibold">{healthLabel[check.verdict]}</div>
               <p className="text-sm text-text">{check.summary}</p>
               <p className="mt-1 text-xs text-muted">Analizado el {formatDate(check.finishedAt)}</p>
@@ -127,7 +144,7 @@ export function HealthPage() {
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-4 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Velocidad media" value={`${formatBytes(check.avgBytesPerSecond, 0)}/s`} detail={`mínima ${formatBytes(check.minBytesPerSecond, 0)}/s`} />
             <Stat label="Tramos lentos" value={formatCount(check.slowSegments)} detail={`de ${check.segments.length}`} />
             <Stat label="Tramos ilegibles" value={formatCount(check.unreadableSegments)} detail={`de ${check.segments.length}`} />
@@ -151,8 +168,8 @@ export function HealthPage() {
           {zones.length > 0 && (
             <section className="mt-6">
               <h2 className="eyebrow mb-2.5">Zonas con problemas</h2>
-              <div className="card overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="card overflow-x-auto">
+                <table className="w-full min-w-[34rem] text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs text-subtle">
                       <th className="px-4 py-2 font-medium">Posición</th>
@@ -184,7 +201,7 @@ export function HealthPage() {
             <h2 className="eyebrow mb-2.5">Indicadores internos (S.M.A.R.T.)</h2>
             {check.smart ? (
               <div className="card overflow-hidden">
-                <div className="flex gap-8 border-b border-border px-4 py-3 text-sm">
+                <div className="flex flex-wrap gap-x-8 gap-y-1 border-b border-border px-4 py-3 text-sm">
                   <div><span className="text-muted">Horas encendido </span><span className="num">{formatCount(check.smart.powerOnHours ?? 0)}</span></div>
                   <div><span className="text-muted">Ciclos de encendido </span><span className="num">{formatCount(check.smart.powerCycles ?? 0)}</span></div>
                   <div><span className="text-muted">Autodiagnóstico del disco </span>{check.smart.passed ? 'superado' : 'no superado'}</div>
@@ -197,7 +214,7 @@ export function HealthPage() {
                         <div className="text-xs text-subtle">{a.hint}</div>
                       </div>
                       <span className="num">{a.value}</span>
-                      <span className="w-28 text-right"><Badge tone={tone[a.status]}>{healthLabel[a.status]}</Badge></span>
+                      <span className="w-28 shrink-0 text-right"><Badge tone={tone[a.status]}>{healthLabel[a.status]}</Badge></span>
                     </li>
                   ))}
                 </ul>

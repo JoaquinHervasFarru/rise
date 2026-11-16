@@ -88,6 +88,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow: hidden; /* app de escritorio: el scroll vive en los paneles */
+    overscroll-behavior: none;
     user-select: none;
     cursor: default;
   }
@@ -156,7 +157,57 @@
     transition:
       background-color var(--duration-fast),
       border-color var(--duration-fast),
-      color var(--duration-fast);
+      color var(--duration-fast),
+      transform var(--duration-fast);
+  }
+  /* Respuesta al clic: el control se hunde un instante. */
+  .btn:active:not(:disabled),
+  .pressable:active {
+    transform: scale(0.97);
+  }
+  .pressable {
+    transition:
+      transform var(--duration-fast),
+      background-color var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+  }
+  .btn-icon {
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .input {
+    height: 2.25rem;
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-sunken);
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+  .input::placeholder {
+    color: var(--text-subtle);
+  }
+  .input:focus {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+
+  /* Marcador de carga: ocupa el sitio del contenido que está por llegar. */
+  .skeleton {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border) 50%, var(--surface-hover) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
   }
   .btn:disabled {
     opacity: 0.45;
@@ -208,4 +259,31 @@
 }
 @utility no-drag {
   -webkit-app-region: no-drag;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
 }

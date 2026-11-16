@@ -3,9 +3,11 @@ import { Activity, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
+import { SkeletonRows } from '@/components/ui/Skeleton'
 import { formatBytes } from '@/lib/format'
 import { connectionLabel } from '@/lib/labels'
 import { useApp } from '@/stores/app'
+import { toast } from '@/stores/toast'
 import type { Device } from '@/types'
 
 function Option({ device, indent, selected, onSelect }: { device: Device; indent?: boolean; selected: boolean; onSelect: () => void }) {
@@ -43,15 +45,15 @@ export function SourcePage() {
   const roots = devices.filter((d) => d.parentId === null)
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col px-8 py-8">
+    <div className="mx-auto flex h-full max-w-3xl flex-col px-4 py-6 sm:px-8 sm:py-8">
       <p className="eyebrow">Paso 1 de 3</p>
-      <h1 className="mt-1 text-2xl">¿De dónde quieres recuperar?</h1>
+      <h1 className="mt-1 text-xl sm:text-2xl">¿De dónde quieres recuperar?</h1>
       <p className="mt-1 text-muted">
         Elige el disco completo si se formateó o no aparece ningún volumen; elige un volumen si solo faltan archivos.
       </p>
 
       <div className="card mt-6 min-h-0 flex-1 divide-y divide-border overflow-y-auto" role="radiogroup" aria-label="Origen">
-        {!loaded && <div className="px-4 py-6 text-muted">Buscando discos…</div>}
+        {!loaded && <SkeletonRows rows={6} />}
         {roots.map((d) => (
           <div key={d.id} className="divide-y divide-border">
             <Option device={d} selected={selectedId === d.id} onSelect={() => setSelectedId(d.id)} />
@@ -62,8 +64,8 @@ export function SourcePage() {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <button type="button" className="btn btn-ghost" disabled title="Disponible cuando el motor esté conectado">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-ghost" onClick={() => toast('Abrir imágenes de disco estará disponible cuando el motor esté conectado', 'info')}>
           Añadir imagen de disco…
         </button>
         <div className="flex-1" />

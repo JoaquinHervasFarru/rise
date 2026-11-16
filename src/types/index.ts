@@ -75,6 +75,8 @@ export interface FoundFile {
   marked: boolean
   /** Solo carpetas: número de archivos descendientes. */
   childCount?: number
+  /** Solo carpetas: cuántos de esos descendientes están marcados. */
+  markedCount?: number
 }
 
 export interface FileExtent {

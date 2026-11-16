@@ -13,11 +13,11 @@ export function formatBytes(bytes: number, digits = 1): string {
 }
 
 export function formatCount(n: number): string {
-  return n.toLocaleString('es')
+  return n.toLocaleString('es', { useGrouping: 'always' } as Intl.NumberFormatOptions)
 }
 
 export function formatPercent(ratio: number): string {
-  return `${Math.round(ratio * 100)} %`
+  return `${Math.round(ratio * 100)}\u00a0%`
 }
 
 export function formatDuration(seconds: number): string {

@@ -1,13 +1,62 @@
+import clsx from 'clsx'
 import { ScrollText } from 'lucide-react'
-import { PagePlaceholder } from '@/components/ui/PagePlaceholder'
+import { useState } from 'react'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Page } from '@/components/ui/Page'
+import { SkeletonRows } from '@/components/ui/Skeleton'
+import { api } from '@/lib/ipc'
+import { useAsync } from '@/lib/useAsync'
+import type { LogLevel } from '@/types'
+
+const levels: { id: LogLevel | null; label: string }[] = [
+  { id: null, label: 'Todo' },
+  { id: 'error', label: 'Errores' },
+  { id: 'warn', label: 'Avisos' },
+  { id: 'info', label: 'Información' },
+  { id: 'debug', label: 'Depuración' },
+]
+const color: Record<LogLevel, string> = { error: 'text-danger', warn: 'text-warning', info: 'text-text', debug: 'text-subtle' }
+const tag: Record<LogLevel, string> = { error: 'ERROR', warn: 'AVISO', info: 'INFO', debug: 'DEBUG' }
 
 export function LogsPage() {
+  const { data, loading } = useAsync('logs', () => api.listLogs())
+  const [level, setLevel] = useState<LogLevel | null>(null)
+  const rows = (data ?? []).filter((l) => !level || l.level === level)
+
   return (
-    <PagePlaceholder
-      icon={ScrollText}
-      title="Registro"
-      description="Eventos del motor: fases, lecturas lentas y errores de lectura."
-      planned={['LogViewer']}
-    />
+    <Page title="Registro" description="Lo que ha hecho el motor, paso a paso. Útil para entender un fallo o pedir ayuda." width="max-w-4xl">
+      <div className="mb-3 flex gap-1.5 overflow-x-auto" role="group" aria-label="Filtrar por nivel">
+        {levels.map((l) => (
+          <button
+            key={l.label}
+            type="button"
+            aria-pressed={level === l.id}
+            onClick={() => setLevel(l.id)}
+            className={clsx('pressable h-7 shrink-0 rounded-full border px-3 text-xs font-medium', level === l.id ? 'border-accent bg-accent-soft text-accent' : 'border-border text-muted hover:border-border-strong hover:text-text')}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <div className="card overflow-hidden">
+        {loading ? (
+          <SkeletonRows rows={6} />
+        ) : rows.length === 0 ? (
+          <EmptyState icon={ScrollText} title={level ? 'No hay entradas de este nivel' : 'El registro está vacío'}>
+            {level ? 'Prueba con otro filtro.' : 'Aquí aparecerá la actividad en cuanto empieces un escaneo.'}
+          </EmptyState>
+        ) : (
+          <ul className="divide-y divide-border font-mono text-xs" data-selectable>
+            {rows.map((l) => (
+              <li key={l.id} className="flex flex-wrap gap-x-3 px-4 py-2">
+                <span className="shrink-0 text-subtle">{l.at.replace('T', ' ').replace('Z', '')}</span>
+                <span className={clsx('w-12 shrink-0 font-semibold', color[l.level])}>{tag[l.level]}</span>
+                <span className={clsx('min-w-0 basis-full sm:basis-0 sm:flex-1', color[l.level])}>{l.message}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Page>
   )
 }

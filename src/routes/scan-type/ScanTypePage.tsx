@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { ArrowLeft, Layers, Play, Trash2, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { formatBytes, formatDuration } from '@/lib/format'
 import { ACTIVE_SCAN_ID } from '@/mocks'
 import { useApp } from '@/stores/app'
@@ -47,7 +48,14 @@ export function ScanTypePage() {
   const device = devices.find((d) => d.id === deviceId)
   const [kind, setKind] = useState<ScanKind>('quick')
 
-  if (!loaded) return <div className="px-8 py-8 text-muted">Cargando…</div>
+  if (!loaded) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-3 px-4 py-8 sm:px-8" role="status" aria-label="Cargando">
+        <Skeleton className="h-8 w-64" />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-lg" />)}
+      </div>
+    )
+  }
   if (!device) {
     return (
       <div className="px-8 py-8">
@@ -58,9 +66,9 @@ export function ScanTypePage() {
   }
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col px-8 py-8">
+    <div className="mx-auto flex h-full max-w-3xl flex-col px-4 py-6 sm:px-8 sm:py-8">
       <p className="eyebrow">Paso 2 de 3</p>
-      <h1 className="mt-1 text-2xl">¿Cómo quieres buscar?</h1>
+      <h1 className="mt-1 text-xl sm:text-2xl">¿Cómo quieres buscar?</h1>
       <p className="mt-1 text-muted">
         Origen: <span className="font-medium text-text">{device.name}</span> · <span className="num">{formatBytes(device.sizeBytes)}</span>
       </p>
@@ -70,7 +78,7 @@ export function ScanTypePage() {
           <label
             key={k}
             className={clsx(
-              'card flex cursor-pointer gap-3.5 p-4 transition-colors',
+              'card pressable flex cursor-pointer gap-3.5 p-4',
               kind === k ? 'border-accent bg-accent-soft' : 'hover:border-border-strong',
             )}
           >
@@ -79,7 +87,7 @@ export function ScanTypePage() {
               <Icon size={17} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-semibold">{title}</span>
                 <span className="num shrink-0 text-xs text-muted">{time(device)}</span>
               </div>
