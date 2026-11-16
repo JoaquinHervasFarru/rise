@@ -15,7 +15,7 @@ const actions = [
   { to: '/source', icon: HardDrive, title: 'Recuperar archivos', text: 'Escanea un disco, una tarjeta o una imagen y recupera lo que encuentres.' },
   { to: '/scans', icon: History, title: 'Ver escaneos guardados', text: 'Reabre resultados anteriores sin volver a escanear.' },
   { to: '/health', icon: Activity, title: 'Salud del disco', text: 'Comprueba si un disco está fallando antes de confiarle tus datos.' },
-  { to: '/clone', icon: Copy, title: 'Clonar disco', text: 'Copia un disco que está fallando a una imagen antes de trabajar con él.' },
+  { to: '/clone', icon: Copy, title: 'Clonar disco', text: 'Copia un disco que está fallando a una imagen o a otro disco antes de trabajar con él.' },
 ]
 
 export function HomePage() {

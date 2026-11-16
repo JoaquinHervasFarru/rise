@@ -122,10 +122,17 @@ export interface RecoveryItem {
   error: string | null
 }
 
+/** Un clonado puede ir a un archivo de imagen o directamente a otro disco físico. */
+export type CloneTargetKind = 'image' | 'disk'
+
 export interface CloneJob {
   id: string
   sourceId: string
+  targetKind: CloneTargetKind
+  /** Ruta del archivo de imagen, o ruta del dispositivo si el destino es un disco. */
   destination: string
+  /** Solo si el destino es un disco. */
+  targetDeviceId: string | null
   status: JobStatus
   bytesTotal: number
   bytesCopied: number
