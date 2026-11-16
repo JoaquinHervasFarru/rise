@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ScrollText } from 'lucide-react'
+import { ScrollText, Search } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Page } from '@/components/ui/Page'
@@ -21,10 +21,16 @@ const tag: Record<LogLevel, string> = { error: 'ERROR', warn: 'AVISO', info: 'IN
 export function LogsPage() {
   const { data, loading } = useAsync('logs', () => api.listLogs())
   const [level, setLevel] = useState<LogLevel | null>(null)
-  const rows = (data ?? []).filter((l) => !level || l.level === level)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const rows = (data ?? []).filter((l) => (!level || l.level === level) && (!q || l.message.toLowerCase().includes(q)))
 
   return (
     <Page title="Registro" description="Lo que ha hecho el motor, paso a paso. Útil para entender un fallo o pedir ayuda." width="max-w-4xl">
+      <div className="relative mb-2">
+        <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
+        <input className="input pl-9" placeholder="Buscar en el registro, por ejemplo «sector» o «lenta»" aria-label="Buscar en el registro" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </div>
       <div className="mb-3 flex gap-1.5 overflow-x-auto" role="group" aria-label="Filtrar por nivel">
         {levels.map((l) => (
           <button
@@ -42,8 +48,8 @@ export function LogsPage() {
         {loading ? (
           <SkeletonRows rows={6} />
         ) : rows.length === 0 ? (
-          <EmptyState icon={ScrollText} title={level ? 'No hay entradas de este nivel' : 'El registro está vacío'}>
-            {level ? 'Prueba con otro filtro.' : 'Aquí aparecerá la actividad en cuanto empieces un escaneo.'}
+          <EmptyState icon={ScrollText} title={q || level ? 'Ninguna entrada coincide' : 'El registro está vacío'}>
+            {q || level ? 'Prueba con otra palabra o cambia el filtro de nivel.' : 'Aquí aparecerá la actividad en cuanto empieces un escaneo.'}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-border font-mono text-xs" data-selectable>

@@ -1,14 +1,24 @@
 /**
  * Única puerta de la UI hacia los datos.
  *
- * Hoy todas las funciones responden con datos simulados. Cuando exista el comando
- * Rust correspondiente, se sustituye el cuerpo por `invoke('nombre_comando', args)`
- * sin tocar ninguna vista.
+ * - Lo que la persona crea o cambia (escaneos, clonados, tipos de archivo, ajustes,
+ *   marcados) se guarda en la base local (lib/storage.ts) y sobrevive a reinicios.
+ * - Lo que describe el hardware (discos, archivos encontrados, salud, registro) sale
+ *   todavía de los datos de ejemplo.
+ *
+ * Toda función que escribe valida antes y rechaza la promesa con un mensaje legible
+ * si algo falla. Cuando exista el comando Rust correspondiente, se sustituye el
+ * cuerpo por `invoke('nombre_comando', args)` sin tocar ninguna vista.
  */
 import * as mock from '@/mocks'
+import { commit, reset, snapshot } from '@/lib/storage'
+import {
+  assertValid, normalizePattern, validateScanName, validateSignature, validateTempPath,
+  ValidationError, type SignatureInput,
+} from '@/lib/validation'
 import type {
-  CloneJob, Device, FileExtent, FileSignature, FoundFile, HealthCheck, HexDump, LogEntry,
-  RecoveryItem, RecoveryJob, Scan, ScanProgress, Settings,
+  CloneJob, CloneTargetKind, Device, FileExtent, FileSignature, FoundFile, HealthCheck, HexDump,
+  LogEntry, Scan, ScanKind, Settings,
 } from '@/types'
 
 /** true cuando la UI corre dentro de la ventana de Tauri (no en el navegador). */
@@ -18,13 +28,44 @@ export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in
 const delay = <T,>(value: T, ms = 180): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(value), ms))
 
+/** Ejecuta una escritura: cualquier error (validación o guardado) rechaza la promesa. */
+const write = <T,>(fn: () => T, ms = 120): Promise<T> =>
+  new Promise((resolve, reject) =>
+    setTimeout(() => {
+      try {
+        resolve(fn())
+      } catch (e) {
+        reject(e)
+      }
+    }, ms),
+  )
+
+const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+const now = () => new Date().toISOString()
+
+// ─────────────────────── Archivos encontrados ───────────────────────
+
+/**
+ * Archivos de un escaneo. Solo existe un conjunto real (el de ejemplo); los escaneos
+ * creados desde la interfaz, que no tienen motor detrás, lo reutilizan.
+ */
+function filesOf(scanId: string): FoundFile[] {
+  const scan = snapshot().scans.find((s) => s.id === scanId)
+  if (!scan || scan.status === 'failed') return []
+  if (scanId === mock.RESULTS_SCAN_ID) return mock.foundFiles
+  // Un escaneo de ejemplo solo «encuentra» archivos cuando ha avanzado algo.
+  return scan.sample && scan.progress > 0.05 ? mock.foundFiles : []
+}
+
+const markedSet = (scanId: string) => new Set(snapshot().marked[scanId] ?? [])
+
 /** Archivos (no carpetas) que cuelgan de una carpeta, a cualquier profundidad. */
-function descendants(dirId: number): FoundFile[] {
+function descendants(files: FoundFile[], dirId: number): FoundFile[] {
   const out: FoundFile[] = []
   const stack = [dirId]
   while (stack.length) {
     const id = stack.pop()!
-    for (const f of mock.foundFiles) {
+    for (const f of files) {
       if (f.parentId !== id) continue
       if (f.isDir) stack.push(f.id)
       else out.push(f)
@@ -33,22 +74,113 @@ function descendants(dirId: number): FoundFile[] {
   return out
 }
 
-function withMarkedCount(f: FoundFile): FoundFile {
-  return f.isDir ? { ...f, markedCount: descendants(f.id).filter((d) => d.marked).length } : { ...f }
+function present(files: FoundFile[], marked: Set<number>, scanId: string) {
+  return (f: FoundFile): FoundFile =>
+    f.isDir
+      ? { ...f, scanId, marked: false, markedCount: descendants(files, f.id).filter((d) => marked.has(d.id)).length }
+      : { ...f, scanId, marked: marked.has(f.id) }
+}
+
+/** Totales del conjunto de ejemplo, para cerrar un escaneo simulado con cifras coherentes. */
+export const sampleTotals = (() => {
+  const leaves = mock.foundFiles.filter((f) => !f.isDir)
+  return { files: leaves.length, bytes: leaves.reduce((sum, f) => sum + f.sizeBytes, 0) }
+})()
+
+// ───────────────────────────── Entradas ─────────────────────────────
+
+export interface NewScan {
+  deviceId: string
+  kind: ScanKind
+}
+
+export interface NewClone {
+  sourceId: string
+  targetKind: CloneTargetKind
+  /** Volumen que alojará la imagen, o disco de destino. */
+  targetId: string
+  confirmErase: boolean
+}
+
+const device = (id: string) => mock.devices.find((d) => d.id === id)
+
+function signatureFrom(input: SignatureInput): Omit<FileSignature, 'id' | 'enabled' | 'builtin'> {
+  return {
+    name: input.name.trim(),
+    extension: input.extension.trim().replace(/^\./, '').toLowerCase(),
+    category: input.category,
+    header: normalizePattern(input.header)!,
+    footer: input.footer.trim() ? normalizePattern(input.footer) : null,
+    maxSize: Math.round(Number(input.maxSizeMb.replace(',', '.')) * 1000 ** 2),
+  }
 }
 
 export const api = {
+  // ── Hardware (solo lectura, datos de ejemplo) ──
   listDevices: (): Promise<Device[]> => delay(mock.devices, 450),
-  listScans: (): Promise<Scan[]> => delay([...mock.scans], 450),
-  getScan: (id: string): Promise<Scan | undefined> => delay(mock.scans.find((s) => s.id === id)),
-  getScanProgress: (_scanId: string): Promise<ScanProgress> => delay(mock.scanProgress, 60),
+  listLogs: (scanId?: string): Promise<LogEntry[]> =>
+    delay(scanId ? mock.logs.filter((l) => l.scanId === scanId) : mock.logs),
+  /** Último informe de salud de un disco, si se ha analizado alguna vez. */
+  getHealthCheck: (deviceId: string): Promise<HealthCheck | undefined> =>
+    delay(mock.healthChecks.find((h) => h.deviceId === deviceId)),
 
+  // ── Escaneos ──
+  listScans: (): Promise<Scan[]> => delay([...snapshot().scans], 450),
+
+  createScan: (input: NewScan): Promise<Scan> =>
+    write(() => {
+      const source = device(input.deviceId)
+      if (!source) throw new ValidationError('Ese disco ya no está conectado.')
+      const diskId = source.parentId ?? source.id
+      const busy = snapshot().scans.some((s) => {
+        const d = device(s.deviceId)
+        return s.status === 'running' && (d?.parentId ?? d?.id) === diskId
+      })
+      if (busy) throw new ValidationError('Ya hay un escaneo en curso en ese disco. Páusalo o espera a que termine.')
+
+      const scan: Scan = {
+        id: newId('scan'), name: null, deviceId: input.deviceId, kind: input.kind, status: 'running',
+        startSector: source.kind === 'volume' ? null : 0,
+        endSector: source.kind === 'volume' ? null : Math.floor(source.sizeBytes / source.sectorSize) - 1,
+        progress: 0, filesFound: 0, bytesFound: 0, readErrors: 0,
+        startedAt: now(), finishedAt: null, sample: true,
+      }
+      commit((db) => void db.scans.unshift(scan))
+      return scan
+    }),
+
+  updateScan: (id: string, patch: Partial<Omit<Scan, 'id' | 'deviceId' | 'kind'>>): Promise<Scan> =>
+    write(() => {
+      if (typeof patch.name === 'string') assertValid({ name: validateScanName(patch.name) })
+      let updated: Scan | undefined
+      commit((db) => {
+        const scan = db.scans.find((s) => s.id === id)
+        if (!scan) throw new ValidationError('Ese escaneo ya no existe.')
+        Object.assign(scan, patch, typeof patch.name === 'string' ? { name: patch.name.trim() } : {})
+        updated = scan
+      })
+      return updated!
+    }, 0),
+
+  deleteScan: (id: string): Promise<void> =>
+    write(() =>
+      commit((db) => {
+        if (!db.scans.some((s) => s.id === id)) throw new ValidationError('Ese escaneo ya no existe.')
+        db.scans = db.scans.filter((s) => s.id !== id)
+        delete db.marked[id]
+      }),
+    ),
+
+  // ── Archivos encontrados y marcados ──
   /** Hijos directos de una carpeta (parentId = null → raíces). Las carpetas llevan markedCount. */
-  listChildren: (scanId: string, parentId: number | null): Promise<FoundFile[]> =>
-    delay(mock.foundFiles.filter((f) => f.scanId === scanId && f.parentId === parentId).map(withMarkedCount), 220),
+  listChildren: (scanId: string, parentId: number | null): Promise<FoundFile[]> => {
+    const files = filesOf(scanId)
+    return delay(files.filter((f) => f.parentId === parentId).map(present(files, markedSet(scanId), scanId)), 220)
+  },
   searchFiles: (scanId: string, query: string): Promise<FoundFile[]> => {
     const q = query.trim().toLowerCase()
-    return delay(q ? mock.foundFiles.filter((f) => f.scanId === scanId && !f.isDir && f.name.toLowerCase().includes(q)) : [], 220)
+    const files = filesOf(scanId)
+    return delay(q ? files.filter((f) => !f.isDir && f.name.toLowerCase().includes(q)).map(present(files, markedSet(scanId), scanId)) : [], 220)
   },
   /** Carpetas desde la raíz hasta `fileId`, para las migas de pan. */
   getAncestors: (fileId: number | null): Promise<FoundFile[]> => {
@@ -62,39 +194,132 @@ export const api = {
     return delay(path, 40)
   },
   /** Marca o desmarca un archivo, o todos los archivos que cuelgan de una carpeta. */
-  setMarked: (fileId: number, marked: boolean): Promise<void> => {
-    const target = mock.foundFiles.find((f) => f.id === fileId)
-    if (target) for (const f of target.isDir ? descendants(target.id) : [target]) f.marked = marked
-    return delay(undefined, 0)
-  },
-  clearMarked: (scanId: string): Promise<void> => {
-    for (const f of mock.foundFiles) if (f.scanId === scanId) f.marked = false
-    return delay(undefined, 0)
-  },
+  setMarked: (scanId: string, fileId: number, marked: boolean): Promise<void> =>
+    write(() => {
+      const files = filesOf(scanId)
+      const target = files.find((f) => f.id === fileId)
+      if (!target) throw new ValidationError('Ese archivo ya no está en los resultados.')
+      const ids = (target.isDir ? descendants(files, target.id) : [target]).map((f) => f.id)
+      commit((db) => {
+        const set = new Set(db.marked[scanId] ?? [])
+        for (const id of ids) if (marked) set.add(id); else set.delete(id)
+        db.marked[scanId] = [...set]
+      })
+    }, 0),
+  clearMarked: (scanId: string): Promise<void> => write(() => commit((db) => void delete db.marked[scanId]), 0),
   getMarkedSummary: (scanId: string): Promise<{ count: number; bytes: number }> => {
-    const marked = mock.foundFiles.filter((f) => f.scanId === scanId && f.marked && !f.isDir)
-    return delay({ count: marked.length, bytes: marked.reduce((sum, f) => sum + f.sizeBytes, 0) }, 0)
+    const marked = markedSet(scanId)
+    const files = filesOf(scanId).filter((f) => marked.has(f.id))
+    return delay({ count: files.length, bytes: files.reduce((sum, f) => sum + f.sizeBytes, 0) }, 0)
   },
-  listMarked: (scanId: string): Promise<FoundFile[]> =>
-    delay(mock.foundFiles.filter((f) => f.scanId === scanId && f.marked && !f.isDir)),
-  deleteScan: (scanId: string): Promise<void> => {
-    const i = mock.scans.findIndex((s) => s.id === scanId)
-    if (i >= 0) mock.scans.splice(i, 1)
-    return delay(undefined, 120)
+  listMarked: (scanId: string): Promise<FoundFile[]> => {
+    const marked = markedSet(scanId)
+    return delay(filesOf(scanId).filter((f) => marked.has(f.id)).map((f) => ({ ...f, scanId, marked: true })))
   },
   getExtents: (fileId: number): Promise<FileExtent[]> =>
     delay(mock.fileExtents.filter((e) => e.fileId === fileId), 60),
   getHexDump: (fileId: number): Promise<HexDump> => delay(mock.hexDumpFor(fileId), 60),
 
-  listSignatures: (): Promise<FileSignature[]> => delay(mock.fileSignatures),
-  listRecoveryJobs: (): Promise<RecoveryJob[]> => delay(mock.recoveryJobs),
-  listRecoveryItems: (jobId: string): Promise<RecoveryItem[]> =>
-    delay(mock.recoveryItems.filter((i) => i.jobId === jobId)),
-  listCloneJobs: (): Promise<CloneJob[]> => delay(mock.cloneJobs),
-  listLogs: (scanId?: string): Promise<LogEntry[]> =>
-    delay(scanId ? mock.logs.filter((l) => l.scanId === scanId) : mock.logs),
-  /** Último informe de salud de un disco, si se ha analizado alguna vez. */
-  getHealthCheck: (deviceId: string): Promise<HealthCheck | undefined> =>
-    delay(mock.healthChecks.find((h) => h.deviceId === deviceId)),
-  getSettings: (): Promise<Settings> => delay(mock.settings),
+  // ── Clonados ──
+  listCloneJobs: (): Promise<CloneJob[]> => delay([...snapshot().cloneJobs]),
+
+  createCloneJob: (input: NewClone): Promise<CloneJob> =>
+    write(() => {
+      const source = device(input.sourceId)
+      const target = device(input.targetId)
+      if (!source || source.kind !== 'physical') throw new ValidationError('Elige el disco de origen.')
+      if (!target) throw new ValidationError(input.targetKind === 'image' ? 'Elige dónde guardar la imagen.' : 'Elige el disco de destino.')
+
+      let destination: string
+      if (input.targetKind === 'image') {
+        if (target.kind !== 'volume') throw new ValidationError('La imagen debe guardarse en un volumen.')
+        if (target.parentId === source.id) throw new ValidationError('No se puede guardar la imagen en el propio disco de origen.')
+        if (target.sizeBytes - (target.usedBytes ?? 0) < source.sizeBytes) throw new ValidationError(`No hay espacio suficiente en ${target.name}.`)
+        destination = `/Volumes/${target.name}/Rescate/${source.name.toLowerCase().replace(/\W+/g, '-')}.img`
+      } else {
+        if (target.kind !== 'physical' || target.id === source.id) throw new ValidationError('El destino debe ser otro disco.')
+        if (mock.devices.some((v) => v.parentId === target.id && v.isBootVolume)) throw new ValidationError('El disco de arranque no puede ser el destino.')
+        if (target.sizeBytes < source.sizeBytes) throw new ValidationError(`${target.name} es más pequeño que el disco de origen.`)
+        if (!input.confirmErase) throw new ValidationError(`Confirma que se puede borrar ${target.name}.`)
+        destination = target.path
+      }
+      const clash = snapshot().cloneJobs.find((j) => j.destination === destination && j.status !== 'cancelled')
+      if (clash) {
+        throw new ValidationError(
+          input.targetKind === 'image' ? 'Ya existe un clonado con ese archivo de imagen. Elimínalo o elige otro volumen.' : 'Ya hay un clonado hacia ese disco. Elimínalo antes de empezar otro.',
+        )
+      }
+
+      const job: CloneJob = {
+        id: newId('clone'), sourceId: source.id, targetKind: input.targetKind, destination,
+        targetDeviceId: input.targetKind === 'disk' ? target.id : null,
+        status: 'running', bytesTotal: source.sizeBytes, bytesCopied: 0, readErrors: 0,
+        startedAt: now(), finishedAt: null,
+      }
+      commit((db) => void db.cloneJobs.unshift(job))
+      return job
+    }),
+
+  updateCloneJob: (id: string, patch: Partial<Pick<CloneJob, 'status' | 'bytesCopied' | 'finishedAt'>>): Promise<void> =>
+    write(() =>
+      commit((db) => {
+        const job = db.cloneJobs.find((j) => j.id === id)
+        if (!job) throw new ValidationError('Ese clonado ya no existe.')
+        Object.assign(job, patch)
+      }), 0),
+
+  deleteCloneJob: (id: string): Promise<void> =>
+    write(() => commit((db) => void (db.cloneJobs = db.cloneJobs.filter((j) => j.id !== id)))),
+
+  // ── Tipos de archivo ──
+  listSignatures: (): Promise<FileSignature[]> => delay([...snapshot().signatures]),
+
+  createSignature: (input: SignatureInput): Promise<FileSignature> =>
+    write(() => {
+      assertValid(validateSignature(input, snapshot().signatures))
+      const signature: FileSignature = { id: newId('sig'), ...signatureFrom(input), enabled: true, builtin: false }
+      commit((db) => void db.signatures.push(signature))
+      return signature
+    }),
+
+  updateSignature: (id: string, input: SignatureInput): Promise<void> =>
+    write(() => {
+      assertValid(validateSignature(input, snapshot().signatures, id))
+      commit((db) => {
+        const s = db.signatures.find((x) => x.id === id)
+        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
+        if (s.builtin) throw new ValidationError('Los tipos integrados no se pueden editar.')
+        Object.assign(s, signatureFrom(input))
+      })
+    }),
+
+  setSignatureEnabled: (id: string, enabled: boolean): Promise<void> =>
+    write(() =>
+      commit((db) => {
+        const s = db.signatures.find((x) => x.id === id)
+        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
+        s.enabled = enabled
+      }), 0),
+
+  deleteSignature: (id: string): Promise<void> =>
+    write(() =>
+      commit((db) => {
+        const s = db.signatures.find((x) => x.id === id)
+        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
+        if (s.builtin) throw new ValidationError('Los tipos integrados no se pueden eliminar, solo desactivar.')
+        db.signatures = db.signatures.filter((x) => x.id !== id)
+      }),
+    ),
+
+  // ── Ajustes ──
+  getSettings: (): Promise<Settings> => delay({ ...snapshot().settings }),
+  updateSettings: (patch: Partial<Settings>): Promise<Settings> =>
+    write(() => {
+      if (patch.tempStoragePath !== undefined) assertValid({ path: validateTempPath(patch.tempStoragePath) })
+      commit((db) => void Object.assign(db.settings, patch, patch.tempStoragePath !== undefined ? { tempStoragePath: patch.tempStoragePath.trim() } : {}))
+      return { ...snapshot().settings }
+    }, 0),
+
+  /** Borra todo lo guardado y vuelve a los datos de ejemplo. */
+  resetData: (): Promise<void> => write(() => reset()),
 }

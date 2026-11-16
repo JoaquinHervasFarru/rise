@@ -9,6 +9,7 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { formatBytes, formatCount, formatDate, formatPercent } from '@/lib/format'
 import { scanKindLabel, scanStatusLabel, scanStatusTone } from '@/lib/labels'
 import { scanHref } from '@/lib/routes'
+import { scanTitle } from '@/lib/scanName'
 import { useApp } from '@/stores/app'
 
 const actions = [
@@ -22,7 +23,6 @@ export function HomePage() {
   const navigate = useNavigate()
   const { devices, scans, loaded } = useApp()
   const roots = devices.filter((d) => d.parentId === null)
-  const deviceName = (id: string) => devices.find((d) => d.id === id)?.name ?? 'Disco desconectado'
 
   return (
     <Page title="¿Qué necesitas recuperar?" description="La app nunca escribe en el disco de origen: todo se lee en modo de solo lectura.">
@@ -93,7 +93,7 @@ export function HomePage() {
                     onKeyDown={(e) => e.key === 'Enter' && navigate(scanHref(s))}
                   >
                     <td className="px-4 py-2.5">
-                      <div className="font-medium">{deviceName(s.deviceId)}</div>
+                      <div className="font-medium">{scanTitle(s, devices)}</div>
                       <div className="text-xs text-subtle md:hidden">{scanKindLabel[s.kind]}</div>
                     </td>
                     <td className="hidden px-4 py-2.5 text-muted md:table-cell">{scanKindLabel[s.kind]}</td>
@@ -103,7 +103,7 @@ export function HomePage() {
                         {(s.status === 'running' || s.status === 'paused') && (
                           <>
                             <div className="hidden w-16 sm:block">
-                              <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={`Progreso del escaneo de ${deviceName(s.deviceId)}`} />
+                              <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={`Progreso del escaneo de ${scanTitle(s, devices)}`} />
                             </div>
                             <span className="num text-xs text-subtle">{formatPercent(s.progress)}</span>
                           </>

@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatBytes, formatDuration } from '@/lib/format'
-import { ACTIVE_SCAN_ID } from '@/mocks'
 import { useApp } from '@/stores/app'
+import { notify } from '@/stores/toast'
 import type { Device, ScanKind } from '@/types'
 
 /** Estimación a partir de la velocidad típica del tipo de conexión. */
@@ -44,9 +44,17 @@ const options: { kind: ScanKind; icon: typeof Zap; title: string; when: string; 
 export function ScanTypePage() {
   const { deviceId } = useParams()
   const navigate = useNavigate()
-  const { devices, loaded } = useApp()
+  const { devices, loaded, createScan } = useApp()
   const device = devices.find((d) => d.id === deviceId)
   const [kind, setKind] = useState<ScanKind>('quick')
+  const [starting, setStarting] = useState(false)
+
+  async function start(deviceId: string) {
+    setStarting(true)
+    const created = createScan({ deviceId, kind })
+    if (await notify(created, 'Escaneo iniciado')) navigate(`/scans/${(await created).id}/progress`)
+    else setStarting(false)
+  }
 
   if (!loaded) {
     return (
@@ -101,8 +109,8 @@ export function ScanTypePage() {
       <div className="mt-auto flex items-center gap-2 pt-6">
         <Link to="/source" className="btn btn-ghost"><ArrowLeft size={15} /> Atrás</Link>
         <div className="flex-1" />
-        <button type="button" className="btn btn-primary" onClick={() => navigate(`/scans/${ACTIVE_SCAN_ID}/progress`)}>
-          <Play size={15} /> Iniciar escaneo
+        <button type="button" className="btn btn-primary" disabled={starting} onClick={() => void start(device.id)}>
+          <Play size={15} /> {starting ? 'Iniciando…' : 'Iniciar escaneo'}
         </button>
       </div>
     </div>

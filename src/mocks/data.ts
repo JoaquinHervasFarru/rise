@@ -20,7 +20,6 @@ import type {
   RecoveryItem,
   RecoveryJob,
   Scan,
-  ScanProgress,
   Settings,
 } from '@/types'
 
@@ -196,20 +195,23 @@ export const RESULTS_SCAN_ID = 'scan-sd-deep'
 export const scans: Scan[] = [
   {
     id: ACTIVE_SCAN_ID,
+    name: null,
     deviceId: 'dev-hdd',
     kind: 'deep',
     status: 'running',
     startSector: 0,
     endSector: 3_907_029_167,
     progress: 0.37,
-    filesFound: 48_213,
-    bytesFound: 286.4 * GB,
+    filesFound: 0, // se rellena más abajo en proporción al avance
+    bytesFound: 0,
     readErrors: 14,
     startedAt: '2026-11-16T09:12:40Z',
     finishedAt: null,
+    sample: true,
   },
   {
     id: RESULTS_SCAN_ID,
+    name: null,
     deviceId: 'dev-sd',
     kind: 'deep',
     status: 'completed',
@@ -224,6 +226,7 @@ export const scans: Scan[] = [
   },
   {
     id: 'scan-usb-deleted',
+    name: null,
     deviceId: 'vol-usb',
     kind: 'deleted',
     status: 'completed',
@@ -238,6 +241,7 @@ export const scans: Scan[] = [
   },
   {
     id: 'scan-img-quick',
+    name: 'Portátil de Marta',
     deviceId: 'img-laptop',
     kind: 'quick',
     status: 'completed',
@@ -252,20 +256,23 @@ export const scans: Scan[] = [
   },
   {
     id: 'scan-img-deep',
+    name: null,
     deviceId: 'img-laptop',
     kind: 'deep',
     status: 'paused',
     startSector: 0,
     endSector: 500_118_191,
     progress: 0.62,
-    filesFound: 97_340,
-    bytesFound: 88.1 * GB,
+    filesFound: 0,
+    bytesFound: 0,
     readErrors: 0,
     startedAt: '2026-11-09T08:15:00Z',
     finishedAt: null,
+    sample: true,
   },
   {
     id: 'scan-hdd-quick',
+    name: null,
     deviceId: 'vol-backup',
     kind: 'quick',
     status: 'failed',
@@ -279,22 +286,6 @@ export const scans: Scan[] = [
     finishedAt: '2026-11-16T09:04:51Z',
   },
 ]
-
-export const scanProgress: ScanProgress = {
-  scanId: ACTIVE_SCAN_ID,
-  phase: 'Buscando firmas de archivo',
-  phaseIndex: 2,
-  phaseCount: 4,
-  progress: 0.37,
-  currentSector: 1_445_600_792,
-  totalSectors: 3_907_029_168,
-  bytesPerSecond: 84.3 * MB,
-  elapsedSeconds: 2 * 3600 + 26 * 60 + 9,
-  remainingSeconds: 4 * 3600 + 8 * 60,
-  filesFound: 48_213,
-  readErrors: 14,
-  slowReads: 3,
-}
 
 // ─────────────────────── Archivos encontrados (árbol) ───────────────────────
 
@@ -438,8 +429,15 @@ export const fileExtents: FileExtent[] = built.extents
 {
   const leaves = foundFiles.filter((f) => !f.isDir)
   const scan = scans.find((s) => s.id === RESULTS_SCAN_ID)!
+  const bytes = leaves.reduce((sum, f) => sum + f.sizeBytes, 0)
   scan.filesFound = leaves.length
-  scan.bytesFound = leaves.reduce((sum, f) => sum + f.sizeBytes, 0)
+  scan.bytesFound = bytes
+  // Los escaneos a medias llevan la parte proporcional del mismo conjunto de ejemplo.
+  for (const s of scans) {
+    if (!s.sample) continue
+    s.filesFound = Math.round(leaves.length * s.progress)
+    s.bytesFound = Math.round(bytes * s.progress)
+  }
 }
 
 // ───────────────────────── Firmas de tipos de archivo ─────────────────────────
@@ -540,11 +538,11 @@ export const logs: LogEntry[] = (
     ['2026-11-16T09:41:17Z', 'warn', 'Lectura lenta detectada: 4,8 s para 1 MiB en el sector 612 044 800'],
     ['2026-11-16T09:41:29Z', 'error', 'Error de lectura en el sector 612 046 848 (reintento 3/3). Sector omitido'],
     ['2026-11-16T09:41:30Z', 'error', 'Error de lectura en el sector 612 046 849 (reintento 3/3). Sector omitido'],
-    ['2026-11-16T09:58:03Z', 'info', '10 000 archivos encontrados'],
+    ['2026-11-16T09:58:03Z', 'info', '100 archivos encontrados'],
     ['2026-11-16T10:22:51Z', 'warn', 'Lectura lenta detectada: 6,1 s para 1 MiB en el sector 901 775 360'],
     ['2026-11-16T10:23:10Z', 'error', 'Error de lectura en el sector 901 777 412 (reintento 3/3). Sector omitido'],
     ['2026-11-16T10:23:11Z', 'warn', 'Aviso de fallo de disco: 12 errores de lectura en los últimos 10 minutos'],
-    ['2026-11-16T10:47:36Z', 'info', '25 000 archivos encontrados'],
+    ['2026-11-16T10:47:36Z', 'info', '250 archivos encontrados'],
     ['2026-11-16T11:30:12Z', 'debug', 'Punto de control guardado: sector 1 398 101 000'],
     ['2026-11-16T11:38:49Z', 'info', 'Fase 3/4: buscando firmas de archivo (37 %)'],
   ] as const

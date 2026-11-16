@@ -1,7 +1,11 @@
 # Rise from the Graveyard
 
 Aplicación de escritorio para recuperar archivos de discos, tarjetas e imágenes de disco.
-Estado: interfaz completa sobre datos simulados; el motor de lectura está en construcción.
+Estado: interfaz completa y funcional; el motor de lectura está en construcción.
+
+Lo que creas o cambias (escaneos, clonados, tipos de archivo, ajustes, archivos marcados) se
+guarda en el equipo y sobrevive a reinicios. Los discos, los archivos encontrados y el avance
+de escaneos y clonados son todavía simulados.
 
 Herramientas: escaneo rápido, escaneo profundo, archivos borrados, salud del disco y clonado.
 
@@ -76,7 +80,9 @@ src/                 Interfaz (React + TypeScript + Tailwind)
   routes/            Una carpeta por vista
   components/        Componentes compartidos
   stores/            Estado (Zustand)
-  lib/ipc.ts         Única puerta hacia los datos (hoy, simulados)
+  lib/ipc.ts         Única puerta hacia los datos
+  lib/storage.ts     Base de datos local (localStorage)
+  lib/validation.ts  Reglas de validación compartidas
   mocks/             Datos simulados deterministas
   styles/            Variables de diseño y estilos globales
 src-tauri/           Shell de escritorio: comandos, SQLite, trabajos

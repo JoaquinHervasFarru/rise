@@ -26,6 +26,8 @@ export type ScanStatus = 'queued' | 'running' | 'paused' | 'completed' | 'cancel
 
 export interface Scan {
   id: string
+  /** Nombre que le da la persona; si falta, se muestra el del disco. */
+  name: string | null
   deviceId: string
   kind: ScanKind
   status: ScanStatus
@@ -37,6 +39,8 @@ export interface Scan {
   readErrors: number
   startedAt: string
   finishedAt: string | null
+  /** Escaneo creado desde la interfaz sin motor: sus resultados son el conjunto de ejemplo. */
+  sample?: boolean
 }
 
 export interface ScanProgress {

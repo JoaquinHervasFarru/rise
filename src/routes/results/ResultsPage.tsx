@@ -3,7 +3,7 @@ import { ChevronRight, Download, FolderSearch, Home, Search, SearchX, X } from '
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { checkState } from '@/components/results/checkState'
-import { FileList } from '@/components/results/FileList'
+import { FileList, type Sort, type SortKey } from '@/components/results/FileList'
 import { FolderTree } from '@/components/results/FolderTree'
 import { PreviewPane } from '@/components/results/PreviewPane'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -11,9 +11,10 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { formatBytes, formatCount } from '@/lib/format'
 import { api } from '@/lib/ipc'
 import { categoryLabel, scanKindLabel } from '@/lib/labels'
+import { scanTitle } from '@/lib/scanName'
 import { useAsync } from '@/lib/useAsync'
 import { useApp } from '@/stores/app'
-import { toast } from '@/stores/toast'
+import { notify, toast } from '@/stores/toast'
 import type { FileCategory, FoundFile } from '@/types'
 
 const categories: FileCategory[] = ['image', 'video', 'audio', 'document', 'archive', 'other']
@@ -23,7 +24,6 @@ export function ResultsPage() {
   const navigate = useNavigate()
   const { scans, devices, loaded } = useApp()
   const scan = scans.find((s) => s.id === scanId)
-  const device = devices.find((d) => d.id === scan?.deviceId)
 
   const [folderId, setFolderId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
@@ -33,6 +33,7 @@ export function ResultsPage() {
   const [version, setVersion] = useState(0) // sube con cada marcado, para refrescar el resumen
   const [edits, setEdits] = useState<Record<number, Partial<FoundFile>>>({})
   const [reload, setReload] = useState(0)
+  const [sort, setSort] = useState<Sort>({ key: 'name', dir: 'asc' })
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(query.trim()), 250)
@@ -50,8 +51,15 @@ export function ResultsPage() {
   const rows = useMemo(() => {
     const base = (list.data ?? []).map((f) => ({ ...f, ...edits[f.id] }))
     const filtered = category ? base.filter((f) => f.isDir || f.category === category) : base
-    return [...filtered].sort((a, b) => Number(b.isDir) - Number(a.isDir))
-  }, [list.data, edits, category])
+    const sign = sort.dir === 'asc' ? 1 : -1
+    const by: Record<SortKey, (a: FoundFile, b: FoundFile) => number> = {
+      name: (a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }),
+      size: (a, b) => a.sizeBytes - b.sizeBytes,
+      date: (a, b) => (a.modifiedAt ?? '').localeCompare(b.modifiedAt ?? ''),
+    }
+    // Las carpetas van siempre primero; dentro de cada grupo manda la columna elegida.
+    return [...filtered].sort((a, b) => Number(b.isDir) - Number(a.isDir) || sign * by[sort.key](a, b))
+  }, [list.data, edits, category, sort])
 
   const openIds = useMemo(() => new Set((crumbs.data ?? []).map((c) => c.id)), [crumbs.data])
   const activeFile = active ? { ...active, ...edits[active.id] } : null
@@ -65,12 +73,22 @@ export function ResultsPage() {
   }
 
   function toggle(file: FoundFile, marked: boolean) {
-    void api.setMarked(file.id, marked).then(() => setVersion((v) => v + 1))
+    const before = edits[file.id]
+    // Se pinta al instante; si no se puede guardar, se deshace y se avisa.
     setEdits((e) => ({ ...e, [file.id]: file.isDir ? { markedCount: marked ? file.childCount : 0 } : { marked } }))
+    void notify(api.setMarked(scanId, file.id, marked)).then((ok) => {
+      if (ok) setVersion((v) => v + 1)
+      else setEdits((e) => ({ ...e, [file.id]: before ?? {} }))
+    })
+  }
+
+  function sortBy(key: SortKey) {
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }))
   }
 
   function clearAll() {
-    void api.clearMarked(scanId).then(() => {
+    void notify(api.clearMarked(scanId)).then((ok) => {
+      if (!ok) return
       setEdits({})
       setActive(null)
       setReload((r) => r + 1)
@@ -99,7 +117,7 @@ export function ResultsPage() {
       <div className="shrink-0 border-b border-border px-4 pt-4 pb-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg">{device?.name ?? 'Resultados'}</h1>
+            <h1 className="truncate text-lg">{scan ? scanTitle(scan, devices) : 'Resultados'}</h1>
             <p className="text-xs text-muted">
               {scan ? `${scanKindLabel[scan.kind]} · ${formatCount(scan.filesFound)} archivos · ${formatBytes(scan.bytesFound)}` : 'Cargando…'}
             </p>
@@ -191,6 +209,8 @@ export function ResultsPage() {
           ) : (
             <FileList
               rows={rows}
+              sort={sort}
+              onSort={sortBy}
               activeId={activeFile?.id ?? null}
               onOpen={(f) => (f.isDir ? goTo(f.id) : setActive(f))}
               onToggle={toggle}

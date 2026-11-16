@@ -1,18 +1,17 @@
 import clsx from 'clsx'
-import { CircleCheck, Copy, FileImage, HardDrive, Pause, Play, TriangleAlert } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CircleCheck, Copy, FileImage, HardDrive, Pause, Play, Trash2, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Page } from '@/components/ui/Page'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { formatBytes, formatCount, formatDate, formatPercent } from '@/lib/format'
-import { api } from '@/lib/ipc'
-import { useAsync } from '@/lib/useAsync'
 import { useApp } from '@/stores/app'
-import { toast } from '@/stores/toast'
-import type { CloneTargetKind, Device } from '@/types'
+import { notify } from '@/stores/toast'
+import type { CloneJob, CloneTargetKind, Device } from '@/types'
 
 const targets: { kind: CloneTargetKind; icon: typeof FileImage; title: string; text: string }[] = [
   {
@@ -64,8 +63,7 @@ function TargetOption({ name, detail, blocked, selected, onSelect }: {
 }
 
 export function ClonePage() {
-  const { devices, loaded } = useApp()
-  const jobs = useAsync('clone-jobs', () => api.listCloneJobs())
+  const { devices, loaded, cloneJobs, createCloneJob, updateCloneJob, removeCloneJob } = useApp()
   const disks = devices.filter((d) => d.kind === 'physical')
   const volumes = devices.filter((d) => d.kind === 'volume')
 
@@ -73,16 +71,48 @@ export function ClonePage() {
   const [kind, setKind] = useState<CloneTargetKind>('image')
   const [targetId, setTargetId] = useState<string | null>(null)
   const [confirmErase, setConfirmErase] = useState(false)
-  const [running, setRunning] = useState<Record<string, boolean>>({})
-  const [extra, setExtra] = useState<Record<string, number>>({})
+  const [submitted, setSubmitted] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState<CloneJob | null>(null)
+  /** Avance local de los clonados en curso, entre guardados. */
+  const [live, setLive] = useState<Record<string, number>>({})
 
-  // Simula el avance de los clonados en curso.
+  // Sin motor, el avance es una simulación acelerada (2 % por segundo). Se guarda al pausar,
+  // al terminar y al salir de la vista.
+  const runningIds = cloneJobs.filter((j) => j.status === 'running').map((j) => j.id).join(',')
+  const latest = useRef(live)
   useEffect(() => {
-    const active = Object.keys(running).filter((id) => running[id])
-    if (active.length === 0) return
-    const t = setInterval(() => setExtra((e) => ({ ...e, ...Object.fromEntries(active.map((id) => [id, (e[id] ?? 0) + 92e6])) })), 1000)
-    return () => clearInterval(t)
-  }, [running])
+    latest.current = live
+  })
+  useEffect(() => {
+    if (!runningIds) return
+    const ids = runningIds.split(',')
+    const t = setInterval(() => {
+      const jobs = useApp.getState().cloneJobs
+      setLive((prev) => {
+        const next = { ...prev }
+        for (const id of ids) {
+          const job = jobs.find((j) => j.id === id)
+          if (!job) continue
+          const copied = Math.min(job.bytesTotal, (prev[id] ?? job.bytesCopied) + job.bytesTotal * 0.02)
+          next[id] = copied
+          if (copied >= job.bytesTotal && (prev[id] ?? 0) < job.bytesTotal) {
+            void notify(updateCloneJob(id, { status: 'completed', bytesCopied: job.bytesTotal, finishedAt: new Date().toISOString() }), 'Clonado terminado')
+          }
+        }
+        return next
+      })
+    }, 1000)
+    return () => {
+      clearInterval(t)
+      for (const id of ids) {
+        const job = useApp.getState().cloneJobs.find((j) => j.id === id)
+        const copied = latest.current[id]
+        if (job?.status === 'running' && copied !== undefined && copied < job.bytesTotal) void updateCloneJob(id, { bytesCopied: copied }).catch(() => {})
+      }
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [runningIds])
 
   const source = disks.find((d) => d.id === sourceId)
   const name = (id: string | null) => devices.find((d) => d.id === id)?.name ?? 'Disco desconectado'
@@ -90,13 +120,38 @@ export function ClonePage() {
 
   const target = devices.find((d) => d.id === targetId)
   const imagePath = source && target ? `/Volumes/${target.name}/Rescate/${source.name.toLowerCase().replace(/\W+/g, '-')}.img` : null
-  const ready = !!source && !!target && (kind === 'image' || confirmErase)
+  // Qué falta para poder empezar; se muestra tras el primer intento.
+  const problem = !source
+    ? 'Elige el disco de origen.'
+    : !target
+      ? kind === 'image' ? 'Elige dónde guardar la imagen.' : 'Elige el disco de destino.'
+      : kind === 'disk' && !confirmErase
+        ? `Confirma que se puede borrar ${target.name}.`
+        : undefined
+
+  async function submit() {
+    setSubmitted(true)
+    if (problem || !source || !target) return
+    setSaving(true)
+    const ok = await notify(
+      createCloneJob({ sourceId: source.id, targetKind: kind, targetId: target.id, confirmErase }),
+      kind === 'image' ? 'Creando la imagen del disco' : 'Clonado iniciado',
+    )
+    setSaving(false)
+    if (ok) {
+      setSourceId('')
+      setTargetId(null)
+      setConfirmErase(false)
+      setSubmitted(false)
+    }
+  }
 
   function pick(next: Partial<{ sourceId: string; kind: CloneTargetKind }>) {
     if (next.sourceId !== undefined) setSourceId(next.sourceId)
     if (next.kind !== undefined) setKind(next.kind)
     setTargetId(null) // el destino válido depende del origen y del tipo
     setConfirmErase(false)
+    setSubmitted(false)
   }
 
   return (
@@ -190,13 +245,9 @@ export function ClonePage() {
           )}
         </Step>
 
-        <div className="flex justify-end px-4 py-3">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!ready}
-            onClick={() => toast('El clonado real estará disponible cuando el motor esté conectado', 'info')}
-          >
+        <div className="flex flex-wrap items-center justify-end gap-3 px-4 py-3">
+          {submitted && problem && <p className="text-sm text-danger" role="alert">{problem}</p>}
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void submit()}>
             <Copy size={15} /> {kind === 'image' ? 'Crear imagen' : 'Clonar al disco'}
           </button>
         </div>
@@ -204,18 +255,18 @@ export function ClonePage() {
 
       <h2 className="eyebrow mt-8 mb-2.5">Clonados</h2>
       <div className="card overflow-hidden">
-        {jobs.loading ? (
+        {!loaded ? (
           <SkeletonRows rows={2} />
-        ) : !jobs.data?.length ? (
+        ) : cloneJobs.length === 0 ? (
           <EmptyState icon={Copy} title="Aún no has clonado ningún disco">
             Las copias que hagas aparecerán aquí. Las imágenes se pueden escanear igual que un disco real.
           </EmptyState>
         ) : (
           <ul className="divide-y divide-border">
-            {jobs.data.map((j) => {
+            {cloneJobs.map((j) => {
               const completed = j.status === 'completed'
-              const isRunning = running[j.id] ?? false
-              const copied = Math.min(j.bytesTotal, j.bytesCopied + (extra[j.id] ?? 0))
+              const isRunning = j.status === 'running'
+              const copied = completed ? j.bytesTotal : Math.max(j.bytesCopied, live[j.id] ?? 0)
               const TargetIcon = j.targetKind === 'image' ? FileImage : HardDrive
               return (
                 <li key={j.id} className="px-4 py-4">
@@ -244,18 +295,20 @@ export function ClonePage() {
                     ) : (
                       <span className="flex items-center gap-1.5 text-muted"><CircleCheck size={14} className="text-success" /> Sin errores de lectura</span>
                     )}
-                    {!completed && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary ml-auto"
-                        onClick={() => {
-                          setRunning((r) => ({ ...r, [j.id]: !isRunning }))
-                          toast(isRunning ? 'Clonado en pausa' : 'Clonado reanudado', 'info')
-                        }}
-                      >
-                        {isRunning ? <Pause size={15} /> : <Play size={15} />} {isRunning ? 'Pausar' : 'Reanudar'}
+                    <div className="ml-auto flex items-center gap-1">
+                      {!completed && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => void notify(updateCloneJob(j.id, { status: isRunning ? 'paused' : 'running', bytesCopied: copied }), isRunning ? 'Clonado en pausa' : 'Clonado reanudado')}
+                        >
+                          {isRunning ? <Pause size={15} /> : <Play size={15} />} {isRunning ? 'Pausar' : 'Reanudar'}
+                        </button>
+                      )}
+                      <button type="button" className="btn btn-ghost btn-icon hover:text-danger" aria-label={`Eliminar el clonado de ${name(j.sourceId)}`} onClick={() => setDeleting(j)}>
+                        <Trash2 size={15} />
                       </button>
-                    )}
+                    </div>
                   </div>
                 </li>
               )
@@ -263,6 +316,19 @@ export function ClonePage() {
           </ul>
         )}
       </div>
+
+      {deleting && (
+        <ConfirmDialog
+          title="¿Eliminar este clonado?"
+          confirmLabel="Eliminar"
+          onClose={() => setDeleting(null)}
+          onConfirm={() => notify(removeCloneJob(deleting.id), 'Clonado eliminado de la lista')}
+        >
+          {deleting.status === 'completed'
+            ? 'Se quita de esta lista. La copia que ya se hizo no se borra.'
+            : 'Se cancela la copia y se quita de la lista. Lo copiado hasta ahora queda incompleto y no sirve como respaldo.'}
+        </ConfirmDialog>
+      )}
     </Page>
   )
 }
