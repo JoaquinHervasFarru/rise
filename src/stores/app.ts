@@ -26,6 +26,9 @@ interface AppState {
   load: (force?: boolean) => Promise<void>
   toggleTheme: () => void
 
+  addImage: (file: { name: string; sizeBytes: number }) => Promise<Device>
+  removeImage: (id: string) => Promise<void>
+
   createScan: (input: NewScan) => Promise<Scan>
   updateScan: (id: string, patch: Parameters<typeof api.updateScan>[1]) => Promise<void>
   removeScan: (id: string) => Promise<void>
@@ -83,6 +86,16 @@ export const useApp = create<AppState>((set, get) => ({
     const theme = get().theme === 'dark' ? 'light' : 'dark'
     applyTheme(theme)
     set({ theme })
+  },
+
+  addImage: async (file) => {
+    const image = await api.addImage(file)
+    set({ devices: [...get().devices, image] })
+    return image
+  },
+  removeImage: async (id) => {
+    await api.removeImage(id)
+    set({ devices: get().devices.filter((d) => d.id !== id) })
   },
 
   createScan: async (input) => {

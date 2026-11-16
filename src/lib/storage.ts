@@ -10,7 +10,7 @@
  * sin tocar las vistas, que solo conocen `api` (lib/ipc.ts).
  */
 import * as mock from '@/mocks'
-import type { CloneJob, FileSignature, Scan, Settings } from '@/types'
+import type { CloneJob, Device, FileSignature, Scan, Settings } from '@/types'
 
 const KEY = 'rise.db.v1'
 
@@ -21,6 +21,8 @@ export interface Db {
   settings: Settings
   /** Ids de archivos marcados para recuperar, por escaneo. */
   marked: Record<string, number[]>
+  /** Imágenes de disco que la persona ha añadido como origen. */
+  images: Device[]
 }
 
 export class StorageError extends Error {}
@@ -32,6 +34,7 @@ function seed(): Db {
     signatures: mock.fileSignatures,
     settings: mock.settings,
     marked: { [mock.RESULTS_SCAN_ID]: mock.foundFiles.filter((f) => f.marked).map((f) => f.id) },
+    images: [],
   })
 }
 

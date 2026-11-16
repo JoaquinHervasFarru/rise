@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { ChevronRight, Folder, FolderOpen } from 'lucide-react'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatCount } from '@/lib/format'
 import { api } from '@/lib/ipc'
@@ -71,7 +71,7 @@ function Level({ parentId, depth, ...props }: Props & { parentId: number | null;
   )
 }
 
-/** Árbol de carpetas. Cada nivel se carga al abrirlo. */
-export function FolderTree(props: Props) {
+/** Árbol de carpetas. Cada nivel se carga al abrirlo. Solo se repinta si cambia la carpeta activa. */
+export const FolderTree = memo(function FolderTree(props: Props) {
   return <Level {...props} parentId={null} depth={0} />
-}
+})

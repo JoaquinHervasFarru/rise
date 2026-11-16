@@ -188,10 +188,6 @@ export function ScanningPage() {
 
       <h2 className="eyebrow mt-8 mb-2.5">Actividad reciente</h2>
       <ul className="card divide-y divide-border font-mono text-xs">
-        <li className="flex gap-3 px-4 py-2">
-          <span className="shrink-0 text-subtle">{formatDate(scan.startedAt)}</span>
-          <span className="text-muted">{scanKindLabel[scan.kind]} iniciado. Origen abierto en solo lectura.</span>
-        </li>
         {(logs.data ?? []).slice(-4).reverse().map((l) => (
           <li key={l.id} className="flex gap-3 px-4 py-2">
             <span className="shrink-0 text-subtle">{formatDate(l.at)}</span>
@@ -199,6 +195,10 @@ export function ScanningPage() {
           </li>
         ))}
         {logs.loading && <li className="px-4 py-3"><Skeleton className="h-3 w-2/3" /></li>}
+        <li className="flex gap-3 px-4 py-2">
+          <span className="shrink-0 text-subtle">{formatDate(scan.startedAt)}</span>
+          <span className="text-muted">{scanKindLabel[scan.kind]} iniciado. Origen abierto en solo lectura.</span>
+        </li>
       </ul>
     </Page>
   )

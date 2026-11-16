@@ -1,16 +1,16 @@
 import clsx from 'clsx'
-import { Activity, ArrowRight } from 'lucide-react'
-import { useState } from 'react'
+import { Activity, ArrowRight, FilePlus2, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { formatBytes } from '@/lib/format'
 import { connectionLabel } from '@/lib/labels'
 import { useApp } from '@/stores/app'
-import { toast } from '@/stores/toast'
+import { notify } from '@/stores/toast'
 import type { Device } from '@/types'
 
-function Option({ device, indent, selected, onSelect }: { device: Device; indent?: boolean; selected: boolean; onSelect: () => void }) {
+function Option({ device, indent, selected, onSelect, onRemove }: { device: Device; indent?: boolean; selected: boolean; onSelect: () => void; onRemove?: () => void }) {
   return (
     <label
       className={clsx(
@@ -33,14 +33,42 @@ function Option({ device, indent, selected, onSelect }: { device: Device; indent
         </div>
       </div>
       <span className="num text-muted">{formatBytes(device.sizeBytes)}</span>
+      {onRemove && (
+        <button
+          type="button"
+          className="btn btn-ghost btn-icon -mr-2 hover:text-danger"
+          aria-label={`Quitar ${device.name} de la lista`}
+          onClick={(e) => {
+            e.preventDefault()
+            onRemove()
+          }}
+        >
+          <X size={15} />
+        </button>
+      )}
     </label>
   )
 }
 
 export function SourcePage() {
   const navigate = useNavigate()
-  const { devices, loaded } = useApp()
+  const { devices, loaded, addImage, removeImage } = useApp()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // permite volver a elegir el mismo archivo
+    if (!file) return
+    const adding = addImage({ name: file.name, sizeBytes: file.size })
+    if (await notify(adding, `Imagen «${file.name}» añadida`)) setSelectedId((await adding).id)
+  }
+
+  function remove(d: Device) {
+    void notify(removeImage(d.id), `«${d.name}» se quitó de la lista. El archivo no se ha borrado.`).then((ok) => {
+      if (ok && selectedId === d.id) setSelectedId(null)
+    })
+  }
   const selected = devices.find((d) => d.id === selectedId)
   const roots = devices.filter((d) => d.parentId === null)
 
@@ -56,7 +84,12 @@ export function SourcePage() {
         {!loaded && <SkeletonRows rows={6} />}
         {roots.map((d) => (
           <div key={d.id} className="divide-y divide-border">
-            <Option device={d} selected={selectedId === d.id} onSelect={() => setSelectedId(d.id)} />
+            <Option
+              device={d}
+              selected={selectedId === d.id}
+              onSelect={() => setSelectedId(d.id)}
+              onRemove={d.id.startsWith('img-user') ? () => remove(d) : undefined}
+            />
             {devices.filter((v) => v.parentId === d.id).map((v) => (
               <Option key={v.id} device={v} indent selected={selectedId === v.id} onSelect={() => setSelectedId(v.id)} />
             ))}
@@ -65,8 +98,9 @@ export function SourcePage() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-ghost" onClick={() => toast('Abrir imágenes de disco estará disponible cuando el motor esté conectado', 'info')}>
-          Añadir imagen de disco…
+        <input ref={picker} type="file" className="hidden" accept=".img,.dd,.dmg,.iso,.raw,.bin,.vhd,.vmdk,.e01" onChange={(e) => void onPick(e)} aria-label="Archivo de imagen de disco" />
+        <button type="button" className="btn btn-ghost" onClick={() => picker.current?.click()}>
+          <FilePlus2 size={15} /> Añadir imagen de disco…
         </button>
         <div className="flex-1" />
         <button

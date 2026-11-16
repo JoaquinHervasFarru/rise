@@ -43,22 +43,6 @@ export interface Scan {
   sample?: boolean
 }
 
-export interface ScanProgress {
-  scanId: string
-  phase: string
-  phaseIndex: number
-  phaseCount: number
-  progress: number
-  currentSector: number
-  totalSectors: number
-  bytesPerSecond: number
-  elapsedSeconds: number
-  remainingSeconds: number
-  filesFound: number
-  readErrors: number
-  slowReads: number
-}
-
 export type FileOrigin = 'filesystem' | 'reconstructed' | 'deleted'
 export type FileCategory = 'image' | 'video' | 'audio' | 'document' | 'archive' | 'other'
 export type FileQuality = 'good' | 'partial' | 'poor'
@@ -104,27 +88,6 @@ export interface FileSignature {
 }
 
 export type JobStatus = 'queued' | 'running' | 'paused' | 'completed' | 'cancelled' | 'failed'
-
-export interface RecoveryJob {
-  id: string
-  scanId: string
-  destination: string
-  status: JobStatus
-  filesTotal: number
-  filesOk: number
-  filesFailed: number
-  bytesTotal: number
-  bytesCopied: number
-  startedAt: string
-  finishedAt: string | null
-}
-
-export interface RecoveryItem {
-  jobId: string
-  fileId: number
-  status: 'pending' | 'ok' | 'partial' | 'failed'
-  error: string | null
-}
 
 /** Un clonado puede ir a un archivo de imagen o directamente a otro disco físico. */
 export type CloneTargetKind = 'image' | 'disk'

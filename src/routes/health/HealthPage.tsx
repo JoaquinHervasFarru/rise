@@ -11,7 +11,6 @@ import { formatBytes, formatCount, formatDate } from '@/lib/format'
 import { api } from '@/lib/ipc'
 import { connectionLabel, healthLabel, segmentLabel } from '@/lib/labels'
 import { useApp } from '@/stores/app'
-import { toast } from '@/stores/toast'
 import type { Health, HealthCheck, SurfaceSegment } from '@/types'
 
 const tone: Record<Health, Tone> = { good: 'success', warning: 'warning', failing: 'danger' }
@@ -117,13 +116,8 @@ export function HealthPage() {
           <EmptyState
             icon={Activity}
             title="Este disco aún no se ha analizado"
-            action={
-              <button type="button" className="btn btn-primary" onClick={() => toast('El análisis real estará disponible cuando el motor esté conectado', 'info')}>
-                <Activity size={15} /> Analizar disco
-              </button>
-            }
           >
-            El análisis es de solo lectura y puede pausarse en cualquier momento.
+            El análisis recorre el disco en solo lectura. Estará disponible cuando el motor de lectura esté conectado; por ahora solo se muestran informes de ejemplo.
           </EmptyState>
         </div>
       )}

@@ -21,9 +21,6 @@ import type {
   LogEntry, Scan, ScanKind, Settings,
 } from '@/types'
 
-/** true cuando la UI corre dentro de la ventana de Tauri (no en el navegador). */
-export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
-
 /** Latencia artificial para que los estados de carga se vean durante el desarrollo. */
 const delay = <T,>(value: T, ms = 180): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(value), ms))
@@ -59,14 +56,24 @@ function filesOf(scanId: string): FoundFile[] {
 
 const markedSet = (scanId: string) => new Set(snapshot().marked[scanId] ?? [])
 
+/** Índice padre → hijos del conjunto de ejemplo. Se construye una vez: los archivos no cambian. */
+const childrenOf = (() => {
+  const index = new Map<number | null, FoundFile[]>()
+  for (const f of mock.foundFiles) {
+    const siblings = index.get(f.parentId)
+    if (siblings) siblings.push(f)
+    else index.set(f.parentId, [f])
+  }
+  return (parentId: number | null) => index.get(parentId) ?? []
+})()
+const fileById = new Map(mock.foundFiles.map((f) => [f.id, f]))
+
 /** Archivos (no carpetas) que cuelgan de una carpeta, a cualquier profundidad. */
-function descendants(files: FoundFile[], dirId: number): FoundFile[] {
+function descendants(dirId: number): FoundFile[] {
   const out: FoundFile[] = []
   const stack = [dirId]
   while (stack.length) {
-    const id = stack.pop()!
-    for (const f of files) {
-      if (f.parentId !== id) continue
+    for (const f of childrenOf(stack.pop()!)) {
       if (f.isDir) stack.push(f.id)
       else out.push(f)
     }
@@ -74,10 +81,10 @@ function descendants(files: FoundFile[], dirId: number): FoundFile[] {
   return out
 }
 
-function present(files: FoundFile[], marked: Set<number>, scanId: string) {
+function present(marked: Set<number>, scanId: string) {
   return (f: FoundFile): FoundFile =>
     f.isDir
-      ? { ...f, scanId, marked: false, markedCount: descendants(files, f.id).filter((d) => marked.has(d.id)).length }
+      ? { ...f, scanId, marked: false, markedCount: descendants(f.id).filter((d) => marked.has(d.id)).length }
       : { ...f, scanId, marked: marked.has(f.id) }
 }
 
@@ -102,7 +109,8 @@ export interface NewClone {
   confirmErase: boolean
 }
 
-const device = (id: string) => mock.devices.find((d) => d.id === id)
+const allDevices = (): Device[] => [...mock.devices, ...snapshot().images]
+const device = (id: string) => allDevices().find((d) => d.id === id)
 
 function signatureFrom(input: SignatureInput): Omit<FileSignature, 'id' | 'enabled' | 'builtin'> {
   return {
@@ -117,7 +125,33 @@ function signatureFrom(input: SignatureInput): Omit<FileSignature, 'id' | 'enabl
 
 export const api = {
   // ── Hardware (solo lectura, datos de ejemplo) ──
-  listDevices: (): Promise<Device[]> => delay(mock.devices, 450),
+  listDevices: (): Promise<Device[]> => delay(allDevices(), 450),
+
+  /** Añade un archivo de imagen de disco como origen para escanear. */
+  addImage: (file: { name: string; sizeBytes: number }): Promise<Device> =>
+    write(() => {
+      const name = file.name.trim()
+      if (!name) throw new ValidationError('El archivo no tiene nombre.')
+      if (file.sizeBytes < 512) throw new ValidationError('Ese archivo es demasiado pequeño para ser una imagen de disco.')
+      if (allDevices().some((d) => d.kind === 'image' && d.name === name)) throw new ValidationError(`Ya hay una imagen llamada «${name}» en la lista.`)
+      const image: Device = {
+        id: newId('img-user'), name, model: null, serial: null, kind: 'image', connection: 'file', path: name,
+        sizeBytes: file.sizeBytes, sectorSize: 512, parentId: null, fileSystem: null, usedBytes: null,
+        health: 'good', isBootVolume: false,
+      }
+      commit((db) => void db.images.push(image))
+      return image
+    }),
+
+  /** Quita de la lista una imagen añadida por la persona. No borra el archivo. */
+  removeImage: (id: string): Promise<void> =>
+    write(() =>
+      commit((db) => {
+        if (!db.images.some((d) => d.id === id)) throw new ValidationError('Solo se pueden quitar las imágenes que añadiste tú.')
+        if (db.scans.some((s) => s.deviceId === id && s.status === 'running')) throw new ValidationError('Hay un escaneo en curso sobre esa imagen. Páusalo o detenlo antes.')
+        db.images = db.images.filter((d) => d.id !== id)
+      }),
+    ),
   listLogs: (scanId?: string): Promise<LogEntry[]> =>
     delay(scanId ? mock.logs.filter((l) => l.scanId === scanId) : mock.logs),
   /** Último informe de salud de un disco, si se ha analizado alguna vez. */
@@ -175,31 +209,38 @@ export const api = {
   /** Hijos directos de una carpeta (parentId = null → raíces). Las carpetas llevan markedCount. */
   listChildren: (scanId: string, parentId: number | null): Promise<FoundFile[]> => {
     const files = filesOf(scanId)
-    return delay(files.filter((f) => f.parentId === parentId).map(present(files, markedSet(scanId), scanId)), 220)
+    return delay(files.length ? childrenOf(parentId).map(present(markedSet(scanId), scanId)) : [], 220)
   },
   searchFiles: (scanId: string, query: string): Promise<FoundFile[]> => {
     const q = query.trim().toLowerCase()
     const files = filesOf(scanId)
-    return delay(q ? files.filter((f) => !f.isDir && f.name.toLowerCase().includes(q)).map(present(files, markedSet(scanId), scanId)) : [], 220)
+    return delay(q ? files.filter((f) => !f.isDir && f.name.toLowerCase().includes(q)).map(present(markedSet(scanId), scanId)) : [], 220)
   },
   /** Carpetas desde la raíz hasta `fileId`, para las migas de pan. */
   getAncestors: (fileId: number | null): Promise<FoundFile[]> => {
     const path: FoundFile[] = []
-    let current = fileId == null ? undefined : mock.foundFiles.find((f) => f.id === fileId)
+    let current = fileId == null ? undefined : fileById.get(fileId)
     while (current) {
       path.unshift(current)
       const parentId: number | null = current.parentId
-      current = parentId == null ? undefined : mock.foundFiles.find((f) => f.id === parentId)
+      current = parentId == null ? undefined : fileById.get(parentId)
     }
     return delay(path, 40)
   },
-  /** Marca o desmarca un archivo, o todos los archivos que cuelgan de una carpeta. */
-  setMarked: (scanId: string, fileId: number, marked: boolean): Promise<void> =>
+  /**
+   * Marca o desmarca archivos; una carpeta arrastra a todo lo que cuelga de ella.
+   * Acepta varios a la vez para que «marcar todo» sea un único guardado.
+   */
+  setMarked: (scanId: string, fileIds: number[], marked: boolean): Promise<void> =>
     write(() => {
-      const files = filesOf(scanId)
-      const target = files.find((f) => f.id === fileId)
-      if (!target) throw new ValidationError('Ese archivo ya no está en los resultados.')
-      const ids = (target.isDir ? descendants(files, target.id) : [target]).map((f) => f.id)
+      if (filesOf(scanId).length === 0) throw new ValidationError('Este escaneo ya no tiene resultados.')
+      const ids: number[] = []
+      for (const fileId of fileIds) {
+        const target = fileById.get(fileId)
+        if (!target) throw new ValidationError('Ese archivo ya no está en los resultados.')
+        if (target.isDir) for (const f of descendants(target.id)) ids.push(f.id)
+        else ids.push(target.id)
+      }
       commit((db) => {
         const set = new Set(db.marked[scanId] ?? [])
         for (const id of ids) if (marked) set.add(id); else set.delete(id)
@@ -238,7 +279,7 @@ export const api = {
         destination = `/Volumes/${target.name}/Rescate/${source.name.toLowerCase().replace(/\W+/g, '-')}.img`
       } else {
         if (target.kind !== 'physical' || target.id === source.id) throw new ValidationError('El destino debe ser otro disco.')
-        if (mock.devices.some((v) => v.parentId === target.id && v.isBootVolume)) throw new ValidationError('El disco de arranque no puede ser el destino.')
+        if (allDevices().some((v) => v.parentId === target.id && v.isBootVolume)) throw new ValidationError('El disco de arranque no puede ser el destino.')
         if (target.sizeBytes < source.sizeBytes) throw new ValidationError(`${target.name} es más pequeño que el disco de origen.`)
         if (!input.confirmErase) throw new ValidationError(`Confirma que se puede borrar ${target.name}.`)
         destination = target.path

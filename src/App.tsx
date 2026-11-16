@@ -3,6 +3,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { ClonePage } from '@/routes/clone/ClonePage'
 import { HealthPage } from '@/routes/health/HealthPage'
 import { HomePage } from '@/routes/home/HomePage'
+import { NotFoundPage, RouteError } from '@/routes/NotFoundPage'
 import { RecoveryPage } from '@/routes/recovery/RecoveryPage'
 import { ResultsPage } from '@/routes/results/ResultsPage'
 import { SavedScansPage } from '@/routes/saved-scans/SavedScansPage'
@@ -16,6 +17,7 @@ import { SourcePage } from '@/routes/source/SourcePage'
 const router = createHashRouter([
   {
     element: <AppShell />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'source', element: <SourcePage /> },
@@ -29,6 +31,7 @@ const router = createHashRouter([
       { path: 'health/:deviceId', element: <HealthPage /> },
       { path: 'logs', element: <LogsPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

@@ -17,8 +17,6 @@ import type {
   FoundFile,
   HexDump,
   LogEntry,
-  RecoveryItem,
-  RecoveryJob,
   Scan,
   Settings,
 } from '@/types'
@@ -457,45 +455,7 @@ export const fileSignatures: FileSignature[] = [
   { id: 'sig-custom-insv', name: 'Insta360 (personalizado)', extension: 'insv', category: 'video', header: '?? ?? ?? ?? 66 74 79 70 61 76 63 31', footer: null, maxSize: 16 * GB, enabled: true, builtin: false },
 ]
 
-// ───────────────────────── Recuperaciones y clonados ─────────────────────────
-
-export const recoveryJobs: RecoveryJob[] = [
-  {
-    id: 'rec-002',
-    scanId: 'scan-usb-deleted',
-    destination: '/Volumes/Rescate/TRABAJO recuperado',
-    status: 'completed',
-    filesTotal: 118,
-    filesOk: 111,
-    filesFailed: 7,
-    bytesTotal: 742.6 * MB,
-    bytesCopied: 706.2 * MB,
-    startedAt: '2026-11-12T11:41:10Z',
-    finishedAt: '2026-11-12T11:42:26Z',
-  },
-  {
-    id: 'rec-003',
-    scanId: RESULTS_SCAN_ID,
-    destination: '/Volumes/Rescate/Fotos SD',
-    status: 'running',
-    filesTotal: 54,
-    filesOk: 31,
-    filesFailed: 1,
-    bytesTotal: 486.3 * MB,
-    bytesCopied: 291.7 * MB,
-    startedAt: '2026-11-16T10:58:02Z',
-    finishedAt: null,
-  },
-]
-
-export const recoveryItems: RecoveryItem[] = foundFiles
-  .filter((f) => f.marked)
-  .map((f, i) => ({
-    jobId: 'rec-003',
-    fileId: f.id,
-    status: i === 17 ? 'failed' : i < 32 ? 'ok' : 'pending',
-    error: i === 17 ? 'Error de lectura en el sector 48 211 904: datos incompletos' : null,
-  }))
+// ─────────────────────────────── Clonados ───────────────────────────────
 
 export const cloneJobs: CloneJob[] = [
   {

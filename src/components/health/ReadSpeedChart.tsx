@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { formatBytes } from '@/lib/format'
 import { segmentLabel } from '@/lib/labels'
 import type { SurfaceSegment } from '@/types'
 
+const MB = 1000 ** 2
 const HEIGHT = 190
 const PAD = { top: 12, right: 12, bottom: 26, left: 44 }
 
@@ -27,14 +28,18 @@ export function ReadSpeedChart({ segments, totalBytes }: { segments: SurfaceSegm
     return () => ro.disconnect()
   }, [])
 
-  const MB = 1000 ** 2
   const innerW = width - PAD.left - PAD.right
   const innerH = HEIGHT - PAD.top - PAD.bottom
-  const max = niceMax(Math.max(...segments.map((s) => s.bytesPerSecond)) / MB)
+  const max = useMemo(() => niceMax(Math.max(...segments.map((s) => s.bytesPerSecond)) / MB), [segments])
   const x = (i: number) => PAD.left + (i / (segments.length - 1)) * innerW
   const y = (mbps: number) => PAD.top + innerH - (mbps / max) * innerH
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max)
-  const path = segments.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s.bytesPerSecond / MB).toFixed(1)}`).join('')
+  // La línea solo se recalcula si cambian los datos o el ancho, no en cada movimiento del cursor.
+  const path = useMemo(
+    () => segments.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s.bytesPerSecond / MB).toFixed(1)}`).join(''),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [segments, width, max],
+  )
   const active = hover == null ? null : segments[hover]
 
   return (

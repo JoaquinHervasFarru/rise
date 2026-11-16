@@ -51,7 +51,9 @@ function Brand() {
 }
 
 function Navigation() {
-  const { theme, toggleTheme } = useApp()
+  // Selectores: el menú solo se repinta al cambiar el tema, no con cada escaneo o clonado.
+  const theme = useApp((s) => s.theme)
+  const toggleTheme = useApp((s) => s.toggleTheme)
   return (
     <nav className="flex flex-1 flex-col gap-0.5 px-2.5 pt-2" aria-label="Principal">
       {nav.map((n) => <Item key={n.to} {...n} />)}

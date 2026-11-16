@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowLeft, CircleCheck, Download, FolderOpen, HardDrive, ListChecks, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, CircleCheck, Download, HardDrive, ListChecks, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
@@ -143,9 +143,7 @@ export function RecoveryPage() {
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {back}
             <div className="flex-1" />
-            <button type="button" className="btn btn-secondary" onClick={() => toast('Abrir carpetas estará disponible cuando el motor esté conectado', 'info')}>
-              <FolderOpen size={15} /> Abrir carpeta
-            </button>
+            <Link to="/scans" className="btn btn-secondary">Ir a escaneos guardados</Link>
           </div>
         </>
       )}

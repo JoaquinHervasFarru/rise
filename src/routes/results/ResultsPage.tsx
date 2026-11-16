@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { ChevronRight, Download, FolderSearch, Home, Search, SearchX, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { checkState } from '@/components/results/checkState'
 import { FileList, type Sort, type SortKey } from '@/components/results/FileList'
@@ -64,23 +64,30 @@ export function ResultsPage() {
   const openIds = useMemo(() => new Set((crumbs.data ?? []).map((c) => c.id)), [crumbs.data])
   const activeFile = active ? { ...active, ...edits[active.id] } : null
 
-  function goTo(id: number | null) {
+  // Estable entre renders: así el árbol (memoizado) no se repinta al teclear o marcar.
+  const goTo = useCallback((id: number | null) => {
     setFolderId(id)
     setQuery('')
     setSearch('')
     setActive(null)
     setEdits({})
-  }
+  }, [setFolderId, setQuery, setSearch, setActive, setEdits])
 
-  function toggle(file: FoundFile, marked: boolean) {
-    const before = edits[file.id]
+  const editFor = (file: FoundFile, marked: boolean): Partial<FoundFile> =>
+    file.isDir ? { markedCount: marked ? file.childCount : 0 } : { marked }
+
+  /** Marca uno o varios elementos con un único guardado. */
+  function mark(files: FoundFile[], marked: boolean) {
+    if (files.length === 0) return
+    const before = edits
     // Se pinta al instante; si no se puede guardar, se deshace y se avisa.
-    setEdits((e) => ({ ...e, [file.id]: file.isDir ? { markedCount: marked ? file.childCount : 0 } : { marked } }))
-    void notify(api.setMarked(scanId, file.id, marked)).then((ok) => {
+    setEdits((e) => ({ ...e, ...Object.fromEntries(files.map((f) => [f.id, editFor(f, marked)])) }))
+    void notify(api.setMarked(scanId, files.map((f) => f.id), marked)).then((ok) => {
       if (ok) setVersion((v) => v + 1)
-      else setEdits((e) => ({ ...e, [file.id]: before ?? {} }))
+      else setEdits(before)
     })
   }
+  const toggle = (file: FoundFile, marked: boolean) => mark([file], marked)
 
   function sortBy(key: SortKey) {
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }))
@@ -97,9 +104,7 @@ export function ResultsPage() {
     })
   }
 
-  function toggleAll(marked: boolean) {
-    for (const f of rows) if ((checkState(f) === 'on') !== marked) toggle(f, marked)
-  }
+  const toggleAll = (marked: boolean) => mark(rows.filter((f) => (checkState(f) === 'on') !== marked), marked)
 
   if (loaded && !scan) {
     return (
