@@ -17,14 +17,15 @@ import { validateScanName } from '@/lib/validation'
 import { useApp } from '@/stores/app'
 import { notify } from '@/stores/toast'
 import type { Scan, ScanKind, ScanStatus } from '@/types'
+import { locale, t } from '@/i18n'
 
 type SortKey = 'recent' | 'oldest' | 'name' | 'files' | 'size'
 const sorters: Record<SortKey, { label: string; compare: (a: Scan, b: Scan, title: (s: Scan) => string) => number }> = {
-  recent: { label: 'Más recientes', compare: (a, b) => b.startedAt.localeCompare(a.startedAt) },
-  oldest: { label: 'Más antiguos', compare: (a, b) => a.startedAt.localeCompare(b.startedAt) },
-  name: { label: 'Nombre (A–Z)', compare: (a, b, title) => title(a).localeCompare(title(b), 'es') },
-  files: { label: 'Más archivos', compare: (a, b) => b.filesFound - a.filesFound },
-  size: { label: 'Mayor tamaño', compare: (a, b) => b.bytesFound - a.bytesFound },
+  recent: { label: t('Más recientes'), compare: (a, b) => b.startedAt.localeCompare(a.startedAt) },
+  oldest: { label: t('Más antiguos'), compare: (a, b) => a.startedAt.localeCompare(b.startedAt) },
+  name: { label: t('Nombre (A–Z)'), compare: (a, b, title) => title(a).localeCompare(title(b), locale) },
+  files: { label: t('Más archivos'), compare: (a, b) => b.filesFound - a.filesFound },
+  size: { label: t('Mayor tamaño'), compare: (a, b) => b.bytesFound - a.bytesFound },
 }
 
 function RenameDialog({ scan, current, onClose }: { scan: Scan; current: string; onClose: () => void }) {
@@ -39,15 +40,15 @@ function RenameDialog({ scan, current, onClose }: { scan: Scan; current: string;
     setTouched(true)
     if (error) return
     setSaving(true)
-    if (await notify(updateScan(scan.id, { name }), 'Nombre guardado')) onClose()
+    if (await notify(updateScan(scan.id, { name }), t('Nombre guardado'))) onClose()
     else setSaving(false)
   }
 
   return (
-    <Modal title="Renombrar escaneo" onClose={onClose}>
+    <Modal title={t('Renombrar escaneo')} onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} noValidate>
         <Field
-          label="Nombre"
+          label={t('Nombre')}
           value={name}
           maxLength={80}
           onChange={(e) => setName(e.target.value)}
@@ -56,8 +57,8 @@ function RenameDialog({ scan, current, onClose }: { scan: Scan; current: string;
           hint={<span className="num">{name.trim().length}/60</span>}
         />
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>Guardar</button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>{t('Cancelar')}</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>{t('Guardar')}</button>
         </div>
       </form>
     </Modal>
@@ -87,26 +88,26 @@ export function SavedScansPage() {
 
   return (
     <Page
-      title="Escaneos guardados"
-      description="Reabre los resultados sin volver a escanear, o continúa uno que quedó en pausa."
-      actions={<Link to="/source" className="btn btn-primary"><Plus size={15} /> Nuevo escaneo</Link>}
+      title={t('Escaneos guardados')}
+      description={t('Reabre los resultados sin volver a escanear, o continúa uno que quedó en pausa.')}
+      actions={<Link to="/source" className="btn btn-primary"><Plus size={15} /> {t('Nuevo escaneo')}</Link>}
       width="max-w-4xl"
     >
       {loaded && scans.length > 0 && (
         <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
           <div className="relative">
             <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
-            <input className="input pl-9" placeholder="Buscar por nombre o disco" aria-label="Buscar escaneos" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input className="input pl-9" placeholder={t('Buscar por nombre o disco')} aria-label={t('Buscar escaneos')} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
-          <select className="input sm:w-auto" aria-label="Filtrar por estado" value={status} onChange={(e) => setStatus(e.target.value as ScanStatus | '')}>
-            <option value="">Todos los estados</option>
+          <select className="input sm:w-auto" aria-label={t('Filtrar por estado')} value={status} onChange={(e) => setStatus(e.target.value as ScanStatus | '')}>
+            <option value="">{t('Todos los estados')}</option>
             {usedStatuses.map((s) => <option key={s} value={s}>{scanStatusLabel[s]}</option>)}
           </select>
-          <select className="input sm:w-auto" aria-label="Filtrar por tipo" value={kind} onChange={(e) => setKind(e.target.value as ScanKind | '')}>
-            <option value="">Todos los tipos</option>
+          <select className="input sm:w-auto" aria-label={t('Filtrar por tipo')} value={kind} onChange={(e) => setKind(e.target.value as ScanKind | '')}>
+            <option value="">{t('Todos los tipos')}</option>
             {(Object.keys(scanKindLabel) as ScanKind[]).map((k) => <option key={k} value={k}>{scanKindLabel[k]}</option>)}
           </select>
-          <select className="input sm:w-auto" aria-label="Ordenar" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+          <select className="input sm:w-auto" aria-label={t('Ordenar')} value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             {(Object.keys(sorters) as SortKey[]).map((k) => <option key={k} value={k}>{sorters[k].label}</option>)}
           </select>
         </div>
@@ -116,16 +117,16 @@ export function SavedScansPage() {
         {!loaded ? (
           <SkeletonRows rows={5} />
         ) : scans.length === 0 ? (
-          <EmptyState icon={History} title="Aún no hay escaneos guardados" action={<Link to="/source" className="btn btn-primary">Empezar un escaneo</Link>}>
-            Cada escaneo que hagas se guarda aquí para que puedas volver a sus resultados cuando quieras.
+          <EmptyState icon={History} title={t('Aún no hay escaneos guardados')} action={<Link to="/source" className="btn btn-primary">{t('Empezar un escaneo')}</Link>}>
+            {t('Cada escaneo que hagas se guarda aquí para que puedas volver a sus resultados cuando quieras.')}
           </EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            title="Ningún escaneo coincide"
-            action={<button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); setStatus(''); setKind('') }}>Quitar filtros</button>}
+            title={t('Ningún escaneo coincide')}
+            action={<button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); setStatus(''); setKind('') }}>{t('Quitar filtros')}</button>}
           >
-            Prueba con otro nombre o cambia los filtros de estado y tipo.
+            {t('Prueba con otro nombre o cambia los filtros de estado y tipo.')}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-border">
@@ -145,23 +146,23 @@ export function SavedScansPage() {
                     </div>
                     {active && (
                       <div className="mt-2 flex max-w-xs items-center gap-2.5">
-                        <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={`Progreso del escaneo ${title}`} />
+                        <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={t('Progreso del escaneo {0}', { 0: title })} />
                         <span className="num shrink-0 text-xs text-subtle">{formatPercent(s.progress)}</span>
                       </div>
                     )}
                   </div>
                   <div className="num text-right text-sm">
-                    <div>{formatCount(s.filesFound)} archivos</div>
+                    <div>{formatCount(s.filesFound)} {t('archivos')}</div>
                     <div className="text-xs text-muted">{formatBytes(s.bytesFound)}</div>
                   </div>
                   <div className="flex items-center gap-1">
                     <Link to={scanHref(s)} className="btn btn-secondary mr-0.5">
-                      {active ? 'Ver progreso' : 'Abrir'} <ArrowRight size={14} />
+                      {active ? t('Ver progreso') : t('Abrir')} <ArrowRight size={14} />
                     </Link>
-                    <button type="button" className="btn btn-ghost btn-icon" aria-label={`Renombrar ${title}`} onClick={() => setRenaming(s)}>
+                    <button type="button" className="btn btn-ghost btn-icon" aria-label={t('Renombrar {0}', { 0: title })} onClick={() => setRenaming(s)}>
                       <Pencil size={15} />
                     </button>
-                    <button type="button" className="btn btn-ghost btn-icon hover:text-danger" aria-label={`Eliminar ${title}`} onClick={() => setDeleting(s)}>
+                    <button type="button" className="btn btn-ghost btn-icon hover:text-danger" aria-label={t('Eliminar {0}', { 0: title })} onClick={() => setDeleting(s)}>
                       <Trash2 size={15} />
                     </button>
                   </div>
@@ -172,18 +173,18 @@ export function SavedScansPage() {
         )}
       </div>
       {loaded && filtering && rows.length > 0 && (
-        <p className="mt-2 text-xs text-subtle">Mostrando {formatCount(rows.length)} de {formatCount(scans.length)} escaneos.</p>
+        <p className="mt-2 text-xs text-subtle">{t('Mostrando')} {formatCount(rows.length)} {t('de')} {formatCount(scans.length)} {t('escaneos.')}</p>
       )}
 
       {renaming && <RenameDialog scan={renaming} current={scanTitle(renaming, devices)} onClose={() => setRenaming(null)} />}
       {deleting && (
         <ConfirmDialog
-          title="¿Eliminar este escaneo?"
-          confirmLabel="Eliminar"
+          title={t('¿Eliminar este escaneo?')}
+          confirmLabel={t('Eliminar')}
           onClose={() => setDeleting(null)}
-          onConfirm={() => notify(removeScan(deleting.id), 'Escaneo eliminado. El disco original no se ha tocado.')}
+          onConfirm={() => notify(removeScan(deleting.id), t('Escaneo eliminado. El disco original no se ha tocado.'))}
         >
-          Se borrarán los resultados guardados de «{scanTitle(deleting, devices)}» y los archivos que tuvieras marcados. Los datos del disco no cambian, pero tendrías que volver a escanearlo.
+          {t('Se borrarán los resultados guardados de «')}{scanTitle(deleting, devices)}{t('» y los archivos que tuvieras marcados. Los datos del disco no cambian, pero tendrías que volver a escanearlo.')}
         </ConfirmDialog>
       )}
     </Page>

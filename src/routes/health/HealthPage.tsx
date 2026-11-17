@@ -12,6 +12,7 @@ import { api } from '@/lib/ipc'
 import { connectionLabel, healthLabel, segmentLabel } from '@/lib/labels'
 import { useApp } from '@/stores/app'
 import type { Health, HealthCheck, SurfaceSegment } from '@/types'
+import { t } from '@/i18n'
 
 const tone: Record<Health, Tone> = { good: 'success', warning: 'warning', failing: 'danger' }
 const verdictIcon = { good: CircleCheck, warning: TriangleAlert, failing: CircleAlert }
@@ -75,12 +76,12 @@ export function HealthPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-xl sm:text-2xl">Salud del disco</h1>
+      <h1 className="text-xl sm:text-2xl">{t('Salud del disco')}</h1>
       <p className="mt-1 text-muted">
-        Lee el disco de principio a fin para localizar zonas lentas o ilegibles y consulta sus indicadores internos.
+        {t('Lee el disco de principio a fin para localizar zonas lentas o ilegibles y consulta sus indicadores internos.')}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Disco a analizar">
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label={t('Disco a analizar')}>
         {disks.map((d) => (
           <button
             key={d.id}
@@ -102,7 +103,7 @@ export function HealthPage() {
       </div>
 
       {loading && (
-        <div className="mt-6 space-y-4" role="status" aria-label="Cargando informe">
+        <div className="mt-6 space-y-4" role="status" aria-label={t('Cargando informe')}>
           <Skeleton className="h-20 rounded-lg" />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[5.5rem] rounded-lg" />)}
@@ -115,9 +116,9 @@ export function HealthPage() {
         <div className="card mt-6">
           <EmptyState
             icon={Activity}
-            title="Este disco aún no se ha analizado"
+            title={t('Este disco aún no se ha analizado')}
           >
-            El análisis recorre el disco en solo lectura. Estará disponible cuando el motor de lectura esté conectado; por ahora solo se muestran informes de ejemplo.
+            {t('El análisis recorre el disco en solo lectura. Estará disponible cuando el motor de lectura esté conectado; por ahora solo se muestran informes de ejemplo.')}
           </EmptyState>
         </div>
       )}
@@ -129,48 +130,48 @@ export function HealthPage() {
             <div className="min-w-0 flex-1 basis-56">
               <div className="font-semibold">{healthLabel[check.verdict]}</div>
               <p className="text-sm text-text">{check.summary}</p>
-              <p className="mt-1 text-xs text-muted">Analizado el {formatDate(check.finishedAt)}</p>
+              <p className="mt-1 text-xs text-muted">{t('Analizado el')} {formatDate(check.finishedAt)}</p>
             </div>
             {check.verdict === 'failing' && (
               <Link to="/clone" className="btn btn-secondary shrink-0">
-                <Copy size={15} /> Clonar disco
+                <Copy size={15} /> {t('Clonar disco')}
               </Link>
             )}
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Velocidad media" value={`${formatBytes(check.avgBytesPerSecond, 0)}/s`} detail={`mínima ${formatBytes(check.minBytesPerSecond, 0)}/s`} />
-            <Stat label="Tramos lentos" value={formatCount(check.slowSegments)} detail={`de ${check.segments.length}`} />
-            <Stat label="Tramos ilegibles" value={formatCount(check.unreadableSegments)} detail={`de ${check.segments.length}`} />
-            <Stat label="Errores de lectura" value={formatCount(check.readErrors)} />
+            <Stat label={t('Velocidad media')} value={`${formatBytes(check.avgBytesPerSecond, 0)}/s`} detail={t('mínima {0}/s', { 0: formatBytes(check.minBytesPerSecond, 0) })} />
+            <Stat label={t('Tramos lentos')} value={formatCount(check.slowSegments)} detail={t('de {0}', { 0: check.segments.length })} />
+            <Stat label={t('Tramos ilegibles')} value={formatCount(check.unreadableSegments)} detail={t('de {0}', { 0: check.segments.length })} />
+            <Stat label={t('Errores de lectura')} value={formatCount(check.readErrors)} />
           </div>
 
           <section className="card mt-4 p-4">
-            <h2 className="text-base">Mapa de superficie</h2>
+            <h2 className="text-base">{t('Mapa de superficie')}</h2>
             <p className="mb-3 text-xs text-muted">
-              Cada celda es un tramo de {formatBytes(selected.sizeBytes / check.segments.length, 0)}, del principio del disco (arriba a la izquierda) al final.
+              {t('Cada celda es un tramo de')} {formatBytes(selected.sizeBytes / check.segments.length, 0)}{t(', del principio del disco (arriba a la izquierda) al final.')}
             </p>
             <SurfaceMap segments={check.segments} />
           </section>
 
           <section className="card mt-4 p-4">
-            <h2 className="text-base">Velocidad de lectura a lo largo del disco</h2>
-            <p className="mb-2 text-xs text-muted">MB/s por posición. Las caídas bruscas señalan zonas dañadas.</p>
+            <h2 className="text-base">{t('Velocidad de lectura a lo largo del disco')}</h2>
+            <p className="mb-2 text-xs text-muted">{t('MB/s por posición. Las caídas bruscas señalan zonas dañadas.')}</p>
             <ReadSpeedChart segments={check.segments} totalBytes={selected.sizeBytes} />
           </section>
 
           {zones.length > 0 && (
             <section className="mt-6">
-              <h2 className="eyebrow mb-2.5">Zonas con problemas</h2>
+              <h2 className="eyebrow mb-2.5">{t('Zonas con problemas')}</h2>
               <div className="card overflow-x-auto">
                 <table className="w-full min-w-[34rem] text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs text-subtle">
-                      <th className="px-4 py-2 font-medium">Posición</th>
-                      <th className="px-4 py-2 font-medium">Estado</th>
-                      <th className="px-4 py-2 text-right font-medium">Tamaño</th>
-                      <th className="px-4 py-2 text-right font-medium">Velocidad mínima</th>
-                      <th className="px-4 py-2 text-right font-medium">Errores de lectura</th>
+                      <th className="px-4 py-2 font-medium">{t('Posición')}</th>
+                      <th className="px-4 py-2 font-medium">{t('Estado')}</th>
+                      <th className="px-4 py-2 text-right font-medium">{t('Tamaño')}</th>
+                      <th className="px-4 py-2 text-right font-medium">{t('Velocidad mínima')}</th>
+                      <th className="px-4 py-2 text-right font-medium">{t('Errores de lectura')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -192,13 +193,13 @@ export function HealthPage() {
           )}
 
           <section className="mt-6">
-            <h2 className="eyebrow mb-2.5">Indicadores internos (S.M.A.R.T.)</h2>
+            <h2 className="eyebrow mb-2.5">{t('Indicadores internos (S.M.A.R.T.)')}</h2>
             {check.smart ? (
               <div className="card overflow-hidden">
                 <div className="flex flex-wrap gap-x-8 gap-y-1 border-b border-border px-4 py-3 text-sm">
-                  <div><span className="text-muted">Horas encendido </span><span className="num">{formatCount(check.smart.powerOnHours ?? 0)}</span></div>
-                  <div><span className="text-muted">Ciclos de encendido </span><span className="num">{formatCount(check.smart.powerCycles ?? 0)}</span></div>
-                  <div><span className="text-muted">Autodiagnóstico del disco </span>{check.smart.passed ? 'superado' : 'no superado'}</div>
+                  <div><span className="text-muted">{t('Horas encendido')} </span><span className="num">{formatCount(check.smart.powerOnHours ?? 0)}</span></div>
+                  <div><span className="text-muted">{t('Ciclos de encendido')} </span><span className="num">{formatCount(check.smart.powerCycles ?? 0)}</span></div>
+                  <div><span className="text-muted">{t('Autodiagnóstico del disco')} </span>{check.smart.passed ? t('superado') : t('no superado')}</div>
                 </div>
                 <ul className="divide-y divide-border">
                   {check.smart.attributes.map((a) => (
@@ -215,7 +216,7 @@ export function HealthPage() {
               </div>
             ) : (
               <div className="card px-4 py-4 text-sm text-muted">
-                Este dispositivo no expone indicadores S.M.A.R.T., algo habitual en tarjetas SD y memorias USB. El veredicto se basa solo en la prueba de superficie.
+                {t('Este dispositivo no expone indicadores S.M.A.R.T., algo habitual en tarjetas SD y memorias USB. El veredicto se basa solo en la prueba de superficie.')}
               </div>
             )}
           </section>

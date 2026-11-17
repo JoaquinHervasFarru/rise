@@ -16,6 +16,7 @@ import { useAsync } from '@/lib/useAsync'
 import { useApp } from '@/stores/app'
 import { notify, toast } from '@/stores/toast'
 import type { FileCategory, FoundFile } from '@/types'
+import { locale, t, tn } from '@/i18n'
 
 const categories: FileCategory[] = ['image', 'video', 'audio', 'document', 'archive', 'other']
 
@@ -36,8 +37,8 @@ export function ResultsPage() {
   const [sort, setSort] = useState<Sort>({ key: 'name', dir: 'asc' })
 
   useEffect(() => {
-    const t = setTimeout(() => setSearch(query.trim()), 250)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setSearch(query.trim()), 250)
+    return () => clearTimeout(timer)
   }, [query])
 
   const listKey = `${scanId}|${reload}|${search ? `q:${search}` : `dir:${folderId}`}`
@@ -53,7 +54,7 @@ export function ResultsPage() {
     const filtered = category ? base.filter((f) => f.isDir || f.category === category) : base
     const sign = sort.dir === 'asc' ? 1 : -1
     const by: Record<SortKey, (a: FoundFile, b: FoundFile) => number> = {
-      name: (a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }),
+      name: (a, b) => a.name.localeCompare(b.name, locale, { numeric: true }),
       size: (a, b) => a.sizeBytes - b.sizeBytes,
       date: (a, b) => (a.modifiedAt ?? '').localeCompare(b.modifiedAt ?? ''),
     }
@@ -100,7 +101,7 @@ export function ResultsPage() {
       setActive(null)
       setReload((r) => r + 1)
       setVersion((v) => v + 1)
-      toast('Se desmarcaron todos los archivos', 'info')
+      toast(t('Se desmarcaron todos los archivos'), 'info')
     })
   }
 
@@ -108,8 +109,8 @@ export function ResultsPage() {
 
   if (loaded && !scan) {
     return (
-      <EmptyState icon={SearchX} title="Este escaneo ya no existe" action={<Link to="/scans" className="btn btn-secondary">Ver escaneos guardados</Link>}>
-        Puede que se haya eliminado. Los archivos del disco original no se han tocado.
+      <EmptyState icon={SearchX} title={t('Este escaneo ya no existe')} action={<Link to="/scans" className="btn btn-secondary">{t('Ver escaneos guardados')}</Link>}>
+        {t('Puede que se haya eliminado. Los archivos del disco original no se han tocado.')}
       </EmptyState>
     )
   }
@@ -122,29 +123,29 @@ export function ResultsPage() {
       <div className="shrink-0 border-b border-border px-4 pt-4 pb-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg">{scan ? scanTitle(scan, devices) : 'Resultados'}</h1>
+            <h1 className="truncate text-lg">{scan ? scanTitle(scan, devices) : t('Resultados')}</h1>
             <p className="text-xs text-muted">
-              {scan ? `${scanKindLabel[scan.kind]} · ${formatCount(scan.filesFound)} archivos · ${formatBytes(scan.bytesFound)}` : 'Cargando…'}
+              {scan ? `${scanKindLabel[scan.kind]} · ${tn(scan.filesFound, '{n} archivo', '{n} archivos')} · ${formatBytes(scan.bytesFound)}` : t('Cargando…')}
             </p>
           </div>
           <div className="relative w-full sm:w-72">
             <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
             <input
               className="input px-9"
-              placeholder="Buscar por nombre en todo el escaneo"
-              aria-label="Buscar archivos"
+              placeholder={t('Buscar por nombre en todo el escaneo')}
+              aria-label={t('Buscar archivos')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             {query && (
-              <button type="button" aria-label="Borrar búsqueda" className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded text-subtle hover:text-text" onClick={() => setQuery('')}>
+              <button type="button" aria-label={t('Borrar búsqueda')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded text-subtle hover:text-text" onClick={() => setQuery('')}>
                 <X size={14} />
               </button>
             )}
           </div>
         </div>
 
-        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Filtrar por tipo">
+        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label={t('Filtrar por tipo')}>
           {[null, ...categories].map((c) => (
             <button
               key={c ?? 'all'}
@@ -156,7 +157,7 @@ export function ResultsPage() {
                 category === c ? 'border-accent bg-accent-soft text-accent' : 'border-border text-muted hover:border-border-strong hover:text-text',
               )}
             >
-              {c ? categoryLabel[c] : 'Todos'}
+              {c ? categoryLabel[c] : t('Todos')}
             </button>
           ))}
         </div>
@@ -169,14 +170,14 @@ export function ResultsPage() {
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col">
-          <nav className="flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-border px-3 text-sm" aria-label="Ruta">
+          <nav className="flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-border px-3 text-sm" aria-label={t('Ruta')}>
             {search ? (
               <span className="px-1 text-muted">
-                {list.loading ? 'Buscando…' : `${formatCount(rows.length)} resultados para «${search}»`}
+                {list.loading ? t('Buscando…') : t('{0} resultados para «{1}»', { 0: formatCount(rows.length), 1: search })}
               </span>
             ) : (
               <>
-                <button type="button" className="pressable grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-surface-hover hover:text-text" aria-label="Raíz del escaneo" onClick={() => goTo(null)}>
+                <button type="button" className="pressable grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-surface-hover hover:text-text" aria-label={t('Raíz del escaneo')} onClick={() => goTo(null)}>
                   <Home size={14} />
                 </button>
                 {(crumbs.data ?? []).map((c, i, arr) => (
@@ -198,18 +199,18 @@ export function ResultsPage() {
           {list.loading ? (
             <SkeletonRows rows={9} />
           ) : isEmptyScan ? (
-            <EmptyState icon={FolderSearch} title="Este escaneo no guardó resultados" action={<Link to="/source" className="btn btn-primary">Escanear de nuevo</Link>}>
-              Ocurre cuando el escaneo se interrumpió antes de encontrar archivos o sus resultados se eliminaron para liberar espacio.
+            <EmptyState icon={FolderSearch} title={t('Este escaneo no guardó resultados')} action={<Link to="/source" className="btn btn-primary">{t('Escanear de nuevo')}</Link>}>
+              {t('Ocurre cuando el escaneo se interrumpió antes de encontrar archivos o sus resultados se eliminaron para liberar espacio.')}
             </EmptyState>
           ) : rows.length === 0 ? (
             <EmptyState
               icon={SearchX}
-              title={search ? `Nada coincide con «${search}»` : category ? `No hay ${categoryLabel[category].toLowerCase()} en esta carpeta` : 'Esta carpeta está vacía'}
+              title={search ? t('Nada coincide con «{0}»', { 0: search }) : category ? t('No hay {0} en esta carpeta', { 0: categoryLabel[category].toLowerCase() }) : t('Esta carpeta está vacía')}
               action={(search || category) && (
-                <button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); setCategory(null) }}>Quitar filtros</button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); setCategory(null) }}>{t('Quitar filtros')}</button>
               )}
             >
-              {search ? 'Prueba con parte del nombre o con la extensión, por ejemplo «.jpg». Los archivos reconstruidos no conservan su nombre original.' : undefined}
+              {search ? t('Prueba con parte del nombre o con la extensión, por ejemplo «.jpg». Los archivos reconstruidos no conservan su nombre original.') : undefined}
             </EmptyState>
           ) : (
             <FileList
@@ -242,10 +243,10 @@ export function ResultsPage() {
       <div className="flex shrink-0 items-center gap-3 border-t border-border bg-surface px-4 py-2.5 sm:px-6">
         <p className="min-w-0 flex-1 truncate text-sm">
           {lastSummary.count === 0 ? (
-            <span className="text-muted">Marca los archivos que quieres recuperar</span>
+            <span className="text-muted">{t('Marca los archivos que quieres recuperar')}</span>
           ) : (
             <>
-              <span className="num font-semibold">{formatCount(lastSummary.count)}</span> marcados ·{' '}
+              <span className="num font-semibold">{formatCount(lastSummary.count)}</span> {t('marcados ·')}{' '}
               <span className="num text-muted">{formatBytes(lastSummary.bytes)}</span>
             </>
           )}
@@ -256,11 +257,11 @@ export function ResultsPage() {
             className="btn btn-ghost hidden sm:inline-flex"
             onClick={clearAll}
           >
-            Desmarcar todo
+            {t('Desmarcar todo')}
           </button>
         )}
         <button type="button" className="btn btn-primary" disabled={lastSummary.count === 0} onClick={() => navigate(`/scans/${scanId}/recover`)}>
-          <Download size={15} /> Recuperar
+          <Download size={15} /> {t('Recuperar')}
         </button>
       </div>
     </div>

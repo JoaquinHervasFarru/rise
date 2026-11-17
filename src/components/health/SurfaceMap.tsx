@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { formatBytes } from '@/lib/format'
 import { segmentLabel } from '@/lib/labels'
 import type { SegmentStatus, SurfaceSegment } from '@/types'
+import { t } from '@/i18n'
 
 /* Los tramos sanos son discretos a propósito: lo que debe saltar a la vista es el daño. */
 const fill: Record<SegmentStatus, string> = {
@@ -13,8 +14,8 @@ const fill: Record<SegmentStatus, string> = {
 
 function describe(s: SurfaceSegment) {
   const range = `${formatBytes(s.startByte, 2)} – ${formatBytes(s.endByte, 2)}`
-  const speed = s.status === 'unreadable' ? 'sin lectura' : `${formatBytes(s.bytesPerSecond, 0)}/s`
-  const errors = s.readErrors > 0 ? ` · ${s.readErrors} errores de lectura` : ''
+  const speed = s.status === 'unreadable' ? t('sin lectura') : `${formatBytes(s.bytesPerSecond, 0)}/s`
+  const errors = s.readErrors > 0 ? t(' · {0} errores de lectura', { 0: s.readErrors }) : ''
   return `${range} · ${speed} · ${segmentLabel[s.status]}${errors}`
 }
 
@@ -28,7 +29,7 @@ export function SurfaceMap({ segments }: { segments: SurfaceSegment[] }) {
         className="grid grid-cols-20 gap-0.5 sm:grid-cols-40"
         onMouseLeave={() => setHovered(null)}
         role="img"
-        aria-label={`Mapa de superficie con ${segments.length} tramos. El detalle de las zonas con problemas está en la tabla inferior.`}
+        aria-label={t('Mapa de superficie con {0} tramos. El detalle de las zonas con problemas está en la tabla inferior.', { 0: segments.length })}
       >
         {segments.map((s) => (
           <div
@@ -53,7 +54,7 @@ export function SurfaceMap({ segments }: { segments: SurfaceSegment[] }) {
           ))}
         </ul>
         <p className="num truncate text-muted" aria-live="polite">
-          {hovered ? describe(hovered) : <span className="font-sans text-subtle">Pasa el cursor por un tramo para ver el detalle</span>}
+          {hovered ? describe(hovered) : <span className="font-sans text-subtle">{t('Pasa el cursor por un tramo para ver el detalle')}</span>}
         </p>
       </div>
     </div>

@@ -20,6 +20,7 @@ import type {
   CloneJob, CloneTargetKind, Device, FileExtent, FileSignature, FoundFile, HealthCheck, HexDump,
   LogEntry, Scan, ScanKind, Settings,
 } from '@/types'
+import { t } from '@/i18n'
 
 /** Latencia artificial para que los estados de carga se vean durante el desarrollo. */
 const delay = <T,>(value: T, ms = 180): Promise<T> =>
@@ -131,9 +132,9 @@ export const api = {
   addImage: (file: { name: string; sizeBytes: number }): Promise<Device> =>
     write(() => {
       const name = file.name.trim()
-      if (!name) throw new ValidationError('El archivo no tiene nombre.')
-      if (file.sizeBytes < 512) throw new ValidationError('Ese archivo es demasiado pequeño para ser una imagen de disco.')
-      if (allDevices().some((d) => d.kind === 'image' && d.name === name)) throw new ValidationError(`Ya hay una imagen llamada «${name}» en la lista.`)
+      if (!name) throw new ValidationError(t('El archivo no tiene nombre.'))
+      if (file.sizeBytes < 512) throw new ValidationError(t('Ese archivo es demasiado pequeño para ser una imagen de disco.'))
+      if (allDevices().some((d) => d.kind === 'image' && d.name === name)) throw new ValidationError(t('Ya hay una imagen llamada «{0}» en la lista.', { 0: name }))
       const image: Device = {
         id: newId('img-user'), name, model: null, serial: null, kind: 'image', connection: 'file', path: name,
         sizeBytes: file.sizeBytes, sectorSize: 512, parentId: null, fileSystem: null, usedBytes: null,
@@ -147,8 +148,8 @@ export const api = {
   removeImage: (id: string): Promise<void> =>
     write(() =>
       commit((db) => {
-        if (!db.images.some((d) => d.id === id)) throw new ValidationError('Solo se pueden quitar las imágenes que añadiste tú.')
-        if (db.scans.some((s) => s.deviceId === id && s.status === 'running')) throw new ValidationError('Hay un escaneo en curso sobre esa imagen. Páusalo o detenlo antes.')
+        if (!db.images.some((d) => d.id === id)) throw new ValidationError(t('Solo se pueden quitar las imágenes que añadiste tú.'))
+        if (db.scans.some((s) => s.deviceId === id && s.status === 'running')) throw new ValidationError(t('Hay un escaneo en curso sobre esa imagen. Páusalo o detenlo antes.'))
         db.images = db.images.filter((d) => d.id !== id)
       }),
     ),
@@ -164,13 +165,13 @@ export const api = {
   createScan: (input: NewScan): Promise<Scan> =>
     write(() => {
       const source = device(input.deviceId)
-      if (!source) throw new ValidationError('Ese disco ya no está conectado.')
+      if (!source) throw new ValidationError(t('Ese disco ya no está conectado.'))
       const diskId = source.parentId ?? source.id
       const busy = snapshot().scans.some((s) => {
         const d = device(s.deviceId)
         return s.status === 'running' && (d?.parentId ?? d?.id) === diskId
       })
-      if (busy) throw new ValidationError('Ya hay un escaneo en curso en ese disco. Páusalo o espera a que termine.')
+      if (busy) throw new ValidationError(t('Ya hay un escaneo en curso en ese disco. Páusalo o espera a que termine.'))
 
       const scan: Scan = {
         id: newId('scan'), name: null, deviceId: input.deviceId, kind: input.kind, status: 'running',
@@ -189,7 +190,7 @@ export const api = {
       let updated: Scan | undefined
       commit((db) => {
         const scan = db.scans.find((s) => s.id === id)
-        if (!scan) throw new ValidationError('Ese escaneo ya no existe.')
+        if (!scan) throw new ValidationError(t('Ese escaneo ya no existe.'))
         Object.assign(scan, patch, typeof patch.name === 'string' ? { name: patch.name.trim() } : {})
         updated = scan
       })
@@ -199,7 +200,7 @@ export const api = {
   deleteScan: (id: string): Promise<void> =>
     write(() =>
       commit((db) => {
-        if (!db.scans.some((s) => s.id === id)) throw new ValidationError('Ese escaneo ya no existe.')
+        if (!db.scans.some((s) => s.id === id)) throw new ValidationError(t('Ese escaneo ya no existe.'))
         db.scans = db.scans.filter((s) => s.id !== id)
         delete db.marked[id]
       }),
@@ -233,11 +234,11 @@ export const api = {
    */
   setMarked: (scanId: string, fileIds: number[], marked: boolean): Promise<void> =>
     write(() => {
-      if (filesOf(scanId).length === 0) throw new ValidationError('Este escaneo ya no tiene resultados.')
+      if (filesOf(scanId).length === 0) throw new ValidationError(t('Este escaneo ya no tiene resultados.'))
       const ids: number[] = []
       for (const fileId of fileIds) {
         const target = fileById.get(fileId)
-        if (!target) throw new ValidationError('Ese archivo ya no está en los resultados.')
+        if (!target) throw new ValidationError(t('Ese archivo ya no está en los resultados.'))
         if (target.isDir) for (const f of descendants(target.id)) ids.push(f.id)
         else ids.push(target.id)
       }
@@ -268,26 +269,26 @@ export const api = {
     write(() => {
       const source = device(input.sourceId)
       const target = device(input.targetId)
-      if (!source || source.kind !== 'physical') throw new ValidationError('Elige el disco de origen.')
-      if (!target) throw new ValidationError(input.targetKind === 'image' ? 'Elige dónde guardar la imagen.' : 'Elige el disco de destino.')
+      if (!source || source.kind !== 'physical') throw new ValidationError(t('Elige el disco de origen.'))
+      if (!target) throw new ValidationError(input.targetKind === 'image' ? t('Elige dónde guardar la imagen.') : t('Elige el disco de destino.'))
 
       let destination: string
       if (input.targetKind === 'image') {
-        if (target.kind !== 'volume') throw new ValidationError('La imagen debe guardarse en un volumen.')
-        if (target.parentId === source.id) throw new ValidationError('No se puede guardar la imagen en el propio disco de origen.')
-        if (target.sizeBytes - (target.usedBytes ?? 0) < source.sizeBytes) throw new ValidationError(`No hay espacio suficiente en ${target.name}.`)
+        if (target.kind !== 'volume') throw new ValidationError(t('La imagen debe guardarse en un volumen.'))
+        if (target.parentId === source.id) throw new ValidationError(t('No se puede guardar la imagen en el propio disco de origen.'))
+        if (target.sizeBytes - (target.usedBytes ?? 0) < source.sizeBytes) throw new ValidationError(t('No hay espacio suficiente en {0}.', { 0: target.name }))
         destination = `/Volumes/${target.name}/Rescate/${source.name.toLowerCase().replace(/\W+/g, '-')}.img`
       } else {
-        if (target.kind !== 'physical' || target.id === source.id) throw new ValidationError('El destino debe ser otro disco.')
-        if (allDevices().some((v) => v.parentId === target.id && v.isBootVolume)) throw new ValidationError('El disco de arranque no puede ser el destino.')
-        if (target.sizeBytes < source.sizeBytes) throw new ValidationError(`${target.name} es más pequeño que el disco de origen.`)
-        if (!input.confirmErase) throw new ValidationError(`Confirma que se puede borrar ${target.name}.`)
+        if (target.kind !== 'physical' || target.id === source.id) throw new ValidationError(t('El destino debe ser otro disco.'))
+        if (allDevices().some((v) => v.parentId === target.id && v.isBootVolume)) throw new ValidationError(t('El disco de arranque no puede ser el destino.'))
+        if (target.sizeBytes < source.sizeBytes) throw new ValidationError(t('{0} es más pequeño que el disco de origen.', { 0: target.name }))
+        if (!input.confirmErase) throw new ValidationError(t('Confirma que se puede borrar {0}.', { 0: target.name }))
         destination = target.path
       }
       const clash = snapshot().cloneJobs.find((j) => j.destination === destination && j.status !== 'cancelled')
       if (clash) {
         throw new ValidationError(
-          input.targetKind === 'image' ? 'Ya existe un clonado con ese archivo de imagen. Elimínalo o elige otro volumen.' : 'Ya hay un clonado hacia ese disco. Elimínalo antes de empezar otro.',
+          input.targetKind === 'image' ? t('Ya existe un clonado con ese archivo de imagen. Elimínalo o elige otro volumen.') : t('Ya hay un clonado hacia ese disco. Elimínalo antes de empezar otro.'),
         )
       }
 
@@ -305,7 +306,7 @@ export const api = {
     write(() =>
       commit((db) => {
         const job = db.cloneJobs.find((j) => j.id === id)
-        if (!job) throw new ValidationError('Ese clonado ya no existe.')
+        if (!job) throw new ValidationError(t('Ese clonado ya no existe.'))
         Object.assign(job, patch)
       }), 0),
 
@@ -328,8 +329,8 @@ export const api = {
       assertValid(validateSignature(input, snapshot().signatures, id))
       commit((db) => {
         const s = db.signatures.find((x) => x.id === id)
-        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
-        if (s.builtin) throw new ValidationError('Los tipos integrados no se pueden editar.')
+        if (!s) throw new ValidationError(t('Ese tipo de archivo ya no existe.'))
+        if (s.builtin) throw new ValidationError(t('Los tipos integrados no se pueden editar.'))
         Object.assign(s, signatureFrom(input))
       })
     }),
@@ -338,7 +339,7 @@ export const api = {
     write(() =>
       commit((db) => {
         const s = db.signatures.find((x) => x.id === id)
-        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
+        if (!s) throw new ValidationError(t('Ese tipo de archivo ya no existe.'))
         s.enabled = enabled
       }), 0),
 
@@ -346,8 +347,8 @@ export const api = {
     write(() =>
       commit((db) => {
         const s = db.signatures.find((x) => x.id === id)
-        if (!s) throw new ValidationError('Ese tipo de archivo ya no existe.')
-        if (s.builtin) throw new ValidationError('Los tipos integrados no se pueden eliminar, solo desactivar.')
+        if (!s) throw new ValidationError(t('Ese tipo de archivo ya no existe.'))
+        if (s.builtin) throw new ValidationError(t('Los tipos integrados no se pueden eliminar, solo desactivar.'))
         db.signatures = db.signatures.filter((x) => x.id !== id)
       }),
     ),

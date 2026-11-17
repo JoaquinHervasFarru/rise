@@ -6,6 +6,7 @@ import { hasErrors, validateSignature, type SignatureInput } from '@/lib/validat
 import { useApp } from '@/stores/app'
 import { notify } from '@/stores/toast'
 import type { FileCategory, FileSignature } from '@/types'
+import { t } from '@/i18n'
 
 const empty: SignatureInput = { name: '', extension: '', category: 'other', header: '', footer: '', maxSizeMb: '256' }
 
@@ -26,7 +27,7 @@ export function SignatureDialog({ editing, onClose }: { editing: FileSignature |
   const bind = (k: keyof SignatureInput) => ({
     value: form[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value })),
-    onBlur: () => setTouched((t) => ({ ...t, [k]: true })),
+    onBlur: () => setTouched((prev) => ({ ...prev, [k]: true })),
     error: show(k),
   })
 
@@ -36,29 +37,29 @@ export function SignatureDialog({ editing, onClose }: { editing: FileSignature |
     if (hasErrors(errors)) return
     setSaving(true)
     const action = editing ? updateSignature(editing.id, form) : createSignature(form)
-    if (await notify(action, editing ? 'Tipo de archivo actualizado' : `Tipo «${form.name.trim()}» añadido`)) onClose()
+    if (await notify(action, editing ? t('Tipo de archivo actualizado') : t('Tipo «{0}» añadido', { 0: form.name.trim() }))) onClose()
     else setSaving(false)
   }
 
   return (
-    <Modal title={editing ? 'Editar tipo de archivo' : 'Nuevo tipo de archivo'} onClose={onClose}>
+    <Modal title={editing ? t('Editar tipo de archivo') : t('Nuevo tipo de archivo')} onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-3.5">
-        <Field label="Nombre" placeholder="Proyecto de Blender" {...bind('name')} />
+        <Field label={t('Nombre')} placeholder={t('Proyecto de Blender')} {...bind('name')} />
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Extensión" placeholder="blend" mono {...bind('extension')} />
+          <Field label={t('Extensión')} placeholder="blend" mono {...bind('extension')} />
           <div>
-            <label htmlFor="sig-category" className="mb-1.5 block text-xs font-medium text-muted">Categoría</label>
+            <label htmlFor="sig-category" className="mb-1.5 block text-xs font-medium text-muted">{t('Categoría')}</label>
             <select id="sig-category" className="input" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as FileCategory }))}>
               {(Object.keys(categoryLabel) as FileCategory[]).map((c) => <option key={c} value={c}>{categoryLabel[c]}</option>)}
             </select>
           </div>
         </div>
-        <Field label="Inicio del archivo (hexadecimal)" placeholder="42 4C 45 4E 44 45 52" mono hint="Los primeros bytes que tienen en común todos los archivos de este tipo. Usa ?? para un byte variable." {...bind('header')} />
-        <Field label="Final del archivo (opcional)" placeholder="45 4E 44 42" mono hint="Si se conoce, permite cortar el archivo en su sitio exacto." {...bind('footer')} />
-        <Field label="Tamaño máximo (MB)" inputMode="decimal" mono hint="Sin final conocido, el archivo se corta al llegar a este tamaño." {...bind('maxSizeMb')} />
+        <Field label={t('Inicio del archivo (hexadecimal)')} placeholder="42 4C 45 4E 44 45 52" mono hint={t('Los primeros bytes que tienen en común todos los archivos de este tipo. Usa ?? para un byte variable.')} {...bind('header')} />
+        <Field label={t('Final del archivo (opcional)')} placeholder="45 4E 44 42" mono hint={t('Si se conoce, permite cortar el archivo en su sitio exacto.')} {...bind('footer')} />
+        <Field label={t('Tamaño máximo (MB)')} inputMode="decimal" mono hint={t('Sin final conocido, el archivo se corta al llegar a este tamaño.')} {...bind('maxSizeMb')} />
         <div className="flex justify-end gap-2 pt-1.5">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>{editing ? 'Guardar cambios' : 'Añadir tipo'}</button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>{t('Cancelar')}</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>{editing ? t('Guardar cambios') : t('Añadir tipo')}</button>
         </div>
       </form>
     </Modal>

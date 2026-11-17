@@ -12,6 +12,7 @@ import { api } from '@/lib/ipc'
 import { useAsync } from '@/lib/useAsync'
 import { useApp } from '@/stores/app'
 import { toast } from '@/stores/toast'
+import { t } from '@/i18n'
 
 type Step = 'choose' | 'running' | 'done'
 
@@ -39,27 +40,27 @@ export function RecoveryPage() {
   useEffect(() => {
     if (step !== 'running') return
     let copied = 0
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       copied += 1
       setDone(copied)
       if (copied >= files.length) {
-        clearInterval(t)
+        clearInterval(timer)
         setStep('done')
-        toast('Recuperación terminada')
+        toast(t('Recuperación terminada'))
       }
     }, 120)
-    return () => clearInterval(t)
+    return () => clearInterval(timer)
   }, [step, files.length])
 
-  const back = <Link to={`/scans/${scanId}/results`} className="btn btn-ghost"><ArrowLeft size={15} /> Volver a los resultados</Link>
+  const back = <Link to={`/scans/${scanId}/results`} className="btn btn-ghost"><ArrowLeft size={15} /> {t('Volver a los resultados')}</Link>
 
   if (!loaded || marked.loading) {
-    return <Page title="Recuperar archivos" width="max-w-3xl"><div className="card"><SkeletonRows rows={4} /></div></Page>
+    return <Page title={t('Recuperar archivos')} width="max-w-3xl"><div className="card"><SkeletonRows rows={4} /></div></Page>
   }
   if (files.length === 0) {
     return (
-      <EmptyState icon={ListChecks} title="No hay archivos marcados" action={back}>
-        Vuelve a los resultados y marca los archivos o carpetas que quieres recuperar.
+      <EmptyState icon={ListChecks} title={t('No hay archivos marcados')} action={back}>
+        {t('Vuelve a los resultados y marca los archivos o carpetas que quieres recuperar.')}
       </EmptyState>
     )
   }
@@ -68,8 +69,8 @@ export function RecoveryPage() {
 
   return (
     <Page
-      title={step === 'done' ? 'Recuperación terminada' : step === 'running' ? 'Recuperando…' : 'Recuperar archivos'}
-      description={<><span className="num">{formatCount(files.length)}</span> archivos · <span className="num">{formatBytes(totalBytes)}</span> desde {source?.name}</>}
+      title={step === 'done' ? t('Recuperación terminada') : step === 'running' ? t('Recuperando…') : t('Recuperar archivos')}
+      description={<><span className="num">{formatCount(files.length)}</span> {t('archivos ·')} <span className="num">{formatBytes(totalBytes)}</span> {t('desde')} {source?.name}</>}
       width="max-w-3xl"
     >
       {step === 'choose' && (
@@ -77,12 +78,12 @@ export function RecoveryPage() {
           {risky > 0 && (
             <div className="mb-4 flex items-start gap-3 rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm">
               <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warning" />
-              <p><span className="num font-semibold">{formatCount(risky)}</span> de los archivos marcados están incompletos o dañados y puede que no se abran correctamente.</p>
+              <p><span className="num font-semibold">{formatCount(risky)}</span> {t('de los archivos marcados están incompletos o dañados y puede que no se abran correctamente.')}</p>
             </div>
           )}
 
-          <h2 className="eyebrow mb-2.5">¿Dónde los guardamos?</h2>
-          <div className="card divide-y divide-border" role="radiogroup" aria-label="Destino">
+          <h2 className="eyebrow mb-2.5">{t('¿Dónde los guardamos?')}</h2>
+          <div className="card divide-y divide-border" role="radiogroup" aria-label={t('Destino')}>
             {volumes.map((v) => {
               const sameDisk = v.parentId === sourceDiskId
               const free = v.sizeBytes - (v.usedBytes ?? 0)
@@ -95,11 +96,11 @@ export function RecoveryPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{v.name}</span>
-                      {sameDisk && <Badge tone="danger">Es el disco de origen</Badge>}
-                      {!sameDisk && tooSmall && <Badge tone="warning">Sin espacio suficiente</Badge>}
+                      {sameDisk && <Badge tone="danger">{t('Es el disco de origen')}</Badge>}
+                      {!sameDisk && tooSmall && <Badge tone="warning">{t('Sin espacio suficiente')}</Badge>}
                     </div>
                     <div className="text-xs text-subtle">
-                      {sameDisk ? 'Guardar aquí sobrescribiría los archivos que intentas recuperar.' : <><span className="num">{formatBytes(free)}</span> libres</>}
+                      {sameDisk ? t('Guardar aquí sobrescribiría los archivos que intentas recuperar.') : <><span className="num">{formatBytes(free)}</span> {t('libres')}</>}
                     </div>
                   </div>
                 </label>
@@ -111,7 +112,7 @@ export function RecoveryPage() {
             {back}
             <div className="flex-1" />
             <button type="button" className="btn btn-primary" disabled={!dest} onClick={() => setStep('running')}>
-              <Download size={15} /> Recuperar en {dest?.name ?? '…'}
+              <Download size={15} /> {t('Recuperar en')} {dest?.name ?? '…'}
             </button>
           </div>
         </>
@@ -121,9 +122,9 @@ export function RecoveryPage() {
         <div className="card p-5">
           <div className="flex items-baseline justify-between">
             <span className="num text-2xl font-semibold">{formatPercent(done / files.length)}</span>
-            <span className="num text-sm text-muted">{formatCount(done)} de {formatCount(files.length)}</span>
+            <span className="num text-sm text-muted">{formatCount(done)} {t('de')} {formatCount(files.length)}</span>
           </div>
-          <div className="mt-3"><ProgressBar value={done / files.length} label="Progreso de la recuperación" /></div>
+          <div className="mt-3"><ProgressBar value={done / files.length} label={t('Progreso de la recuperación')} /></div>
           <p className="mt-3 truncate font-mono text-xs text-muted">{files[Math.min(done, files.length - 1)].name}</p>
         </div>
       )}
@@ -134,16 +135,16 @@ export function RecoveryPage() {
             <CircleCheck size={20} className="mt-0.5 shrink-0 text-success" />
             <div className="text-sm">
               <p className="font-semibold text-success">
-                <span className="num">{formatCount(files.length - failed)}</span> archivos guardados en {dest?.name}
+                <span className="num">{formatCount(files.length - failed)}</span> {t('archivos guardados en')} {dest?.name}
               </p>
-              {failed > 0 && <p className="text-text"><span className="num">{failed}</span> no se pudieron copiar completos por errores de lectura en el disco de origen.</p>}
-              <p className="mt-1 text-xs text-muted">Ábrelos y compruébalos antes de reutilizar o formatear el disco original.</p>
+              {failed > 0 && <p className="text-text"><span className="num">{failed}</span> {t('no se pudieron copiar completos por errores de lectura en el disco de origen.')}</p>}
+              <p className="mt-1 text-xs text-muted">{t('Ábrelos y compruébalos antes de reutilizar o formatear el disco original.')}</p>
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {back}
             <div className="flex-1" />
-            <Link to="/scans" className="btn btn-secondary">Ir a escaneos guardados</Link>
+            <Link to="/scans" className="btn btn-secondary">{t('Ir a escaneos guardados')}</Link>
           </div>
         </>
       )}

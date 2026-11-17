@@ -1,46 +1,47 @@
 import type { Connection, FileCategory, FileOrigin, ScanKind, ScanStatus } from '@/types'
+import { t } from '@/i18n'
 
 export const scanKindLabel: Record<ScanKind, string> = {
-  quick: 'Escaneo rápido',
-  deep: 'Escaneo profundo',
-  deleted: 'Archivos borrados',
+  quick: t('Escaneo rápido'),
+  deep: t('Escaneo profundo'),
+  deleted: t('Archivos borrados'),
 }
 
 export const scanStatusLabel: Record<ScanStatus, string> = {
-  queued: 'En cola',
-  running: 'En curso',
-  paused: 'En pausa',
-  completed: 'Completado',
-  cancelled: 'Cancelado',
-  failed: 'Fallido',
+  queued: t('En cola'),
+  running: t('En curso'),
+  paused: t('En pausa'),
+  completed: t('Completado'),
+  cancelled: t('Cancelado'),
+  failed: t('Fallido'),
 }
 
 export const connectionLabel: Record<Connection, string> = {
-  internal: 'Interno',
+  internal: t('Interno'),
   usb: 'USB',
   thunderbolt: 'Thunderbolt',
-  sd: 'Tarjeta SD',
-  file: 'Imagen de disco',
+  sd: t('Tarjeta SD'),
+  file: t('Imagen de disco'),
 }
 
 export const originLabel: Record<FileOrigin, string> = {
-  filesystem: 'Encontrados',
-  reconstructed: 'Reconstruidos',
-  deleted: 'Borrados',
+  filesystem: t('Encontrados'),
+  reconstructed: t('Reconstruidos'),
+  deleted: t('Borrados'),
 }
 
 export const categoryLabel: Record<FileCategory, string> = {
-  image: 'Imágenes',
-  video: 'Vídeo',
-  audio: 'Audio',
-  document: 'Documentos',
-  archive: 'Archivos comprimidos',
-  other: 'Otros',
+  image: t('Imágenes'),
+  video: t('Vídeo'),
+  audio: t('Audio'),
+  document: t('Documentos'),
+  archive: t('Archivos comprimidos'),
+  other: t('Otros'),
 }
 
-export const healthLabel = { good: 'En buen estado', warning: 'Con avisos', failing: 'Fallando' } as const
-export const segmentLabel = { ok: 'Normal', slow: 'Lento', unreadable: 'Ilegible' } as const
-export const qualityLabel = { good: 'Recuperable', partial: 'Parcial', poor: 'Dañado' } as const
+export const healthLabel = { good: t('En buen estado'), warning: t('Con avisos'), failing: t('Fallando') } as const
+export const segmentLabel = { ok: t('Normal'), slow: t('Lento'), unreadable: t('Ilegible') } as const
+export const qualityLabel = { good: t('Recuperable'), partial: t('Parcial'), poor: t('Dañado') } as const
 
 export const scanStatusTone = {
   queued: 'neutral', running: 'accent', paused: 'warning',

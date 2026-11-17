@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { t } from '@/i18n'
 
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={clsx('skeleton', className)} />
@@ -7,7 +8,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Filas de marcador para listas y tablas mientras cargan. */
 export function SkeletonRows({ rows = 5, className }: { rows?: number; className?: string }) {
   return (
-    <div role="status" aria-label="Cargando" className={clsx('divide-y divide-border', className)}>
+    <div role="status" aria-label={t('Cargando')} className={clsx('divide-y divide-border', className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3.5">
           <Skeleton className="size-8 shrink-0 rounded-md" />

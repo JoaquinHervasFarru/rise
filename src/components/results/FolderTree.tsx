@@ -3,6 +3,7 @@ import { ChevronRight, Folder, FolderOpen } from 'lucide-react'
 import { memo, useState } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatCount } from '@/lib/format'
+import { t } from '@/i18n'
 import { api } from '@/lib/ipc'
 import { useAsync } from '@/lib/useAsync'
 import type { FoundFile } from '@/types'
@@ -33,7 +34,7 @@ function Node({ dir, depth, ...props }: Props & { dir: FoundFile; depth: number 
       >
         <button
           type="button"
-          aria-label={open ? `Contraer ${dir.name}` : `Expandir ${dir.name}`}
+          aria-label={open ? t('Contraer {0}', { 0: dir.name }) : t('Expandir {0}', { 0: dir.name })}
           className="grid size-5 shrink-0 place-items-center rounded hover:bg-surface-hover"
           onClick={(e) => {
             e.stopPropagation()

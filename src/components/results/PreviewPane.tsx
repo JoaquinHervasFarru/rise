@@ -9,12 +9,13 @@ import { api } from '@/lib/ipc'
 import { categoryLabel, originLabel, qualityLabel } from '@/lib/labels'
 import { useAsync } from '@/lib/useAsync'
 import type { FileQuality, FoundFile } from '@/types'
+import { t } from '@/i18n'
 
 const qualityTone: Record<FileQuality, Tone> = { good: 'success', partial: 'warning', poor: 'danger' }
 const qualityHint: Record<FileQuality, string> = {
-  good: 'Todos sus datos están en el disco y son legibles.',
-  partial: 'Está fragmentado o le falta una parte. Puede abrirse con defectos.',
-  poor: 'Parte de sus datos se sobrescribió. Es probable que no se abra.',
+  good: t('Todos sus datos están en el disco y son legibles.'),
+  partial: t('Está fragmentado o le falta una parte. Puede abrirse con defectos.'),
+  poor: t('Parte de sus datos se sobrescribió. Es probable que no se abra.'),
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -35,7 +36,7 @@ export function PreviewPane({ file, onClose, onToggle }: { file: FoundFile; onCl
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <FileIcon file={file} />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" data-selectable>{file.name}</h2>
-        <button type="button" className="btn btn-ghost btn-icon -mr-2" aria-label="Cerrar detalle" onClick={onClose}>
+        <button type="button" className="btn btn-ghost btn-icon -mr-2" aria-label={t('Cerrar detalle')} onClick={onClose}>
           <X size={16} />
         </button>
       </div>
@@ -44,7 +45,7 @@ export function PreviewPane({ file, onClose, onToggle }: { file: FoundFile; onCl
         <div className="grid aspect-[16/10] place-items-center rounded-lg border border-border bg-surface-sunken">
           <div className="text-center">
             <div className="mx-auto mb-2 w-fit"><FileIcon file={file} size={36} /></div>
-            <p className="text-xs text-subtle">La vista previa estará disponible<br />cuando el motor esté conectado</p>
+            <p className="text-xs text-subtle">{t('La vista previa estará disponible')}<br />{t('cuando el motor esté conectado')}</p>
           </div>
         </div>
 
@@ -54,13 +55,13 @@ export function PreviewPane({ file, onClose, onToggle }: { file: FoundFile; onCl
         </div>
 
         <dl className="mt-3 divide-y divide-border">
-          <Row label="Tamaño"><span className="num">{formatBytes(file.sizeBytes)}</span></Row>
-          <Row label="Tipo">{categoryLabel[file.category ?? 'other']} · <span className="num">.{file.extension}</span></Row>
-          <Row label="Origen">{originLabel[file.origin]}</Row>
-          <Row label="Modificado">{formatDate(file.modifiedAt)}</Row>
+          <Row label={t('Tamaño')}><span className="num">{formatBytes(file.sizeBytes)}</span></Row>
+          <Row label={t('Tipo')}>{categoryLabel[file.category ?? 'other']} · <span className="num">.{file.extension}</span></Row>
+          <Row label={t('Origen')}>{originLabel[file.origin]}</Row>
+          <Row label={t('Modificado')}>{formatDate(file.modifiedAt)}</Row>
         </dl>
 
-        <h3 className="eyebrow mt-5 mb-2">Ubicación en el disco</h3>
+        <h3 className="eyebrow mt-5 mb-2">{t('Ubicación en el disco')}</h3>
         {loading || !data ? (
           <Skeleton className="h-8" />
         ) : (
@@ -74,13 +75,13 @@ export function PreviewPane({ file, onClose, onToggle }: { file: FoundFile; onCl
           </ul>
         )}
 
-        <h3 className="eyebrow mt-5 mb-2">Primeros 256 bytes</h3>
+        <h3 className="eyebrow mt-5 mb-2">{t('Primeros 256 bytes')}</h3>
         {loading || !data ? <Skeleton className="h-48" /> : <HexViewer dump={data[1]} />}
       </div>
 
       <div className="flex items-center gap-2.5 border-t border-border px-4 py-3">
-        <Checkbox state={file.marked ? 'on' : 'off'} onChange={onToggle} label={`Marcar ${file.name} para recuperar`} />
-        <span className="text-sm">{file.marked ? 'Marcado para recuperar' : 'Marcar para recuperar'}</span>
+        <Checkbox state={file.marked ? 'on' : 'off'} onChange={onToggle} label={t('Marcar {0} para recuperar', { 0: file.name })} />
+        <span className="text-sm">{file.marked ? t('Marcado para recuperar') : t('Marcar para recuperar')}</span>
       </div>
     </div>
   )

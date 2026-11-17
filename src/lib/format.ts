@@ -1,3 +1,5 @@
+import { locale } from '@/i18n'
+
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const
 
 /** Tamaño en unidades decimales (como lo rotulan los fabricantes de discos). */
@@ -9,15 +11,18 @@ export function formatBytes(bytes: number, digits = 1): string {
     value /= 1000
     unit++
   }
-  return `${value.toLocaleString('es', { maximumFractionDigits: value >= 100 ? 0 : digits })} ${UNITS[unit]}`
+  return `${value.toLocaleString(locale, { maximumFractionDigits: value >= 100 ? 0 : digits })} ${UNITS[unit]}`
 }
 
 export function formatCount(n: number): string {
-  return n.toLocaleString('es', { useGrouping: 'always' } as Intl.NumberFormatOptions)
+  return n.toLocaleString(locale, { useGrouping: 'always' } as Intl.NumberFormatOptions)
 }
 
+const percentFmt = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
+
+/** «37 %» en español, «37%» en inglés: lo decide la configuración regional. */
 export function formatPercent(ratio: number): string {
-  return `${Math.round(ratio * 100)}\u00a0%`
+  return percentFmt.format(ratio)
 }
 
 export function formatDuration(seconds: number): string {
@@ -29,7 +34,7 @@ export function formatDuration(seconds: number): string {
   return `${s} s`
 }
 
-const dateFmt = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' })
+const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function formatDate(iso: string | null): string {
   return iso ? dateFmt.format(new Date(iso)) : '—'

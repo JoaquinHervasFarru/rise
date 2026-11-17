@@ -7,13 +7,14 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { api } from '@/lib/ipc'
 import { useAsync } from '@/lib/useAsync'
 import type { LogLevel } from '@/types'
+import { t } from '@/i18n'
 
 const levels: { id: LogLevel | null; label: string }[] = [
-  { id: null, label: 'Todo' },
-  { id: 'error', label: 'Errores' },
-  { id: 'warn', label: 'Avisos' },
-  { id: 'info', label: 'Información' },
-  { id: 'debug', label: 'Depuración' },
+  { id: null, label: t('Todo') },
+  { id: 'error', label: t('Errores') },
+  { id: 'warn', label: t('Avisos') },
+  { id: 'info', label: t('Información') },
+  { id: 'debug', label: t('Depuración') },
 ]
 const color: Record<LogLevel, string> = { error: 'text-danger', warn: 'text-warning', info: 'text-text', debug: 'text-subtle' }
 const tag: Record<LogLevel, string> = { error: 'ERROR', warn: 'AVISO', info: 'INFO', debug: 'DEBUG' }
@@ -26,12 +27,12 @@ export function LogsPage() {
   const rows = (data ?? []).filter((l) => (!level || l.level === level) && (!q || l.message.toLowerCase().includes(q)))
 
   return (
-    <Page title="Registro" description="Lo que ha hecho el motor, paso a paso. Útil para entender un fallo o pedir ayuda." width="max-w-4xl">
+    <Page title={t('Registro')} description={t('Lo que ha hecho el motor, paso a paso. Útil para entender un fallo o pedir ayuda.')} width="max-w-4xl">
       <div className="relative mb-2">
         <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
-        <input className="input pl-9" placeholder="Buscar en el registro, por ejemplo «sector» o «lenta»" aria-label="Buscar en el registro" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input className="input pl-9" placeholder={t('Buscar en el registro, por ejemplo «sector» o «lenta»')} aria-label={t('Buscar en el registro')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <div className="mb-3 flex gap-1.5 overflow-x-auto" role="group" aria-label="Filtrar por nivel">
+      <div className="mb-3 flex gap-1.5 overflow-x-auto" role="group" aria-label={t('Filtrar por nivel')}>
         {levels.map((l) => (
           <button
             key={l.label}
@@ -48,8 +49,8 @@ export function LogsPage() {
         {loading ? (
           <SkeletonRows rows={6} />
         ) : rows.length === 0 ? (
-          <EmptyState icon={ScrollText} title={q || level ? 'Ninguna entrada coincide' : 'El registro está vacío'}>
-            {q || level ? 'Prueba con otra palabra o cambia el filtro de nivel.' : 'Aquí aparecerá la actividad en cuanto empieces un escaneo.'}
+          <EmptyState icon={ScrollText} title={q || level ? t('Ninguna entrada coincide') : t('El registro está vacío')}>
+            {q || level ? t('Prueba con otra palabra o cambia el filtro de nivel.') : t('Aquí aparecerá la actividad en cuanto empieces un escaneo.')}
           </EmptyState>
         ) : (
           <ul className="divide-y divide-border font-mono text-xs" data-selectable>

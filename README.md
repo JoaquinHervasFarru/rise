@@ -11,6 +11,15 @@ Herramientas: escaneo rápido, escaneo profundo, archivos borrados, salud del di
 
 **Stack:** Tauri 2 · Rust · React · TypeScript · Tailwind CSS · SQLite
 
+## Idioma
+
+La app toma el idioma del sistema operativo al arrancar. Hay español e inglés; con cualquier
+otro idioma se muestra en inglés. Fechas y números siguen la configuración regional del sistema.
+
+El texto de origen es el español (`t('Escaneos guardados')`) y cada idioma es un diccionario en
+`src/i18n/`. Para añadir uno: copia `en.ts`, traduce los valores y regístralo en `index.ts`.
+Usar un texto sin traducir es un error de compilación.
+
 ## Preparar el equipo
 
 En macOS o Linux, un solo comando revisa los requisitos, ofrece instalar lo que falte
@@ -81,6 +90,7 @@ src/                 Interfaz (React + TypeScript + Tailwind)
   components/        Componentes compartidos
   stores/            Estado (Zustand)
   lib/ipc.ts         Única puerta hacia los datos
+  i18n/              Idioma: detección y diccionarios
   lib/storage.ts     Base de datos local (localStorage)
   lib/validation.ts  Reglas de validación compartidas
   mocks/             Datos simulados deterministas

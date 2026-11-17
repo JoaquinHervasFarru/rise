@@ -9,6 +9,7 @@ import { Checkbox, type CheckState } from '@/components/ui/Checkbox'
 import { formatBytes, formatCount, formatDate } from '@/lib/format'
 import { qualityLabel } from '@/lib/labels'
 import type { FileQuality, FoundFile } from '@/types'
+import { t } from '@/i18n'
 
 const qualityTone: Record<FileQuality, Tone> = { good: 'success', partial: 'warning', poor: 'danger' }
 const ROW = 40
@@ -40,7 +41,7 @@ function SortHeader({ label, column, sort, onSort, className }: { label: string;
     <button
       type="button"
       onClick={() => onSort(column)}
-      aria-label={`Ordenar por ${label.toLowerCase()}`}
+      aria-label={t('Ordenar por {0}', { 0: label.toLowerCase() })}
       className={clsx('pressable flex items-center gap-1 rounded hover:text-text', active && 'text-text', className)}
     >
       {label}
@@ -60,11 +61,11 @@ export function FileList({ rows, sort, onSort, activeId, onOpen, onToggle, onTog
   return (
     <div className="@container flex min-h-0 flex-1 flex-col" role="table" aria-rowcount={rows.length}>
       <div className={clsx(GRID, 'h-9 shrink-0 border-b border-border text-xs font-medium text-subtle')} role="row">
-        <Checkbox state={all} onChange={onToggleAll} label="Marcar todo lo que se muestra" />
-        <SortHeader label="Nombre" column="name" sort={sort} onSort={onSort} />
-        <span className="hidden @md:block">Estado</span>
-        <SortHeader label="Tamaño" column="size" sort={sort} onSort={onSort} className="justify-end" />
-        <SortHeader label="Modificado" column="date" sort={sort} onSort={onSort} className="hidden justify-end @2xl:flex" />
+        <Checkbox state={all} onChange={onToggleAll} label={t('Marcar todo lo que se muestra')} />
+        <SortHeader label={t('Nombre')} column="name" sort={sort} onSort={onSort} />
+        <span className="hidden @md:block">{t('Estado')}</span>
+        <SortHeader label={t('Tamaño')} column="size" sort={sort} onSort={onSort} className="justify-end" />
+        <SortHeader label={t('Modificado')} column="date" sort={sort} onSort={onSort} className="hidden justify-end @2xl:flex" />
       </div>
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
@@ -85,14 +86,14 @@ export function FileList({ rows, sort, onSort, activeId, onOpen, onToggle, onTog
                 )}
                 style={{ height: ROW, transform: `translateY(${v.start}px)` }}
               >
-                <Checkbox state={states[v.index]} onChange={(m) => onToggle(f, m)} label={`Marcar ${f.name}`} />
+                <Checkbox state={states[v.index]} onChange={(m) => onToggle(f, m)} label={t('Marcar {0}', { 0: f.name })} />
                 <span className="flex min-w-0 items-center gap-2">
                   <FileIcon file={f} />
                   <span className={clsx('truncate', f.isDir && 'font-medium')}>{f.name}</span>
                 </span>
                 <span className="hidden @md:block">
                   {f.isDir ? (
-                    <span className="num text-xs text-subtle">{formatCount(f.childCount ?? 0)} arch.</span>
+                    <span className="num text-xs text-subtle">{formatCount(f.childCount ?? 0)} {t('arch.')}</span>
                   ) : (
                     f.quality && <Badge tone={qualityTone[f.quality]}>{qualityLabel[f.quality]}</Badge>
                   )}

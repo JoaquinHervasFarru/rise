@@ -11,6 +11,7 @@
  */
 import * as mock from '@/mocks'
 import type { CloneJob, Device, FileSignature, Scan, Settings } from '@/types'
+import { t } from '@/i18n'
 
 const KEY = 'rise.db.v1'
 
@@ -63,7 +64,7 @@ export function commit(mutate: (draft: Db) => void): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(draft))
   } catch {
-    throw new StorageError('No se pudo guardar el cambio: el almacenamiento local está lleno o bloqueado.')
+    throw new StorageError(t('No se pudo guardar el cambio: el almacenamiento local está lleno o bloqueado.'))
   }
   db = draft
 }
@@ -73,7 +74,7 @@ export function reset(): void {
   try {
     localStorage.removeItem(KEY)
   } catch {
-    throw new StorageError('No se pudo restablecer: el almacenamiento local está bloqueado.')
+    throw new StorageError(t('No se pudo restablecer: el almacenamiento local está bloqueado.'))
   }
   db = seed()
 }

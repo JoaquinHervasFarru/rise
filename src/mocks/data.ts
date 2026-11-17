@@ -20,6 +20,7 @@ import type {
   Scan,
   Settings,
 } from '@/types'
+import { t } from '@/i18n'
 
 const GB = 1000 ** 3
 const MB = 1000 ** 2
@@ -239,7 +240,7 @@ export const scans: Scan[] = [
   },
   {
     id: 'scan-img-quick',
-    name: 'Portátil de Marta',
+    name: t('Portátil de Marta'),
     deviceId: 'img-laptop',
     kind: 'quick',
     status: 'completed',
@@ -367,7 +368,7 @@ function buildFoundFiles(scanId: string): { files: FoundFile[]; extents: FileExt
   file('M0100.CTG', misc, 'filesystem', 'other', 48 * KB, iso(24, 600))
 
   // ── 2. Archivos borrados antes del formateo (entradas de directorio aún legibles) ──
-  const delRoot = dir('Archivos borrados', null, 'deleted')
+  const delRoot = dir(t('Archivos borrados'), null, 'deleted')
   const delFolder = dir('099CANON', delRoot, 'deleted', '2026-09-19T08:00:00Z')
   for (let i = 0; i < 42; i++) {
     const n = String(4159 + i).padStart(4, '0')
@@ -378,15 +379,15 @@ function buildFoundFiles(scanId: string): { files: FoundFile[]; extents: FileExt
   }
 
   // ── 3. Reconstruidos por firma: sin nombre ni fecha originales ──
-  const recRoot = dir('Archivos reconstruidos', null, 'reconstructed')
+  const recRoot = dir(t('Archivos reconstruidos'), null, 'reconstructed')
   const carved: { folder: string; ext: string; category: FileCategory; count: number; min: number; max: number }[] = [
-    { folder: 'Imágenes/JPEG', ext: 'jpg', category: 'image', count: 137, min: 900 * KB, max: 11 * MB },
-    { folder: 'Imágenes/Canon CR3', ext: 'cr3', category: 'image', count: 58, min: 22 * MB, max: 34 * MB },
-    { folder: 'Imágenes/PNG', ext: 'png', category: 'image', count: 9, min: 40 * KB, max: 3 * MB },
-    { folder: 'Vídeo/MPEG-4', ext: 'mp4', category: 'video', count: 12, min: 60 * MB, max: 1_900 * MB },
-    { folder: 'Audio/WAV', ext: 'wav', category: 'audio', count: 6, min: 4 * MB, max: 90 * MB },
-    { folder: 'Documentos/PDF', ext: 'pdf', category: 'document', count: 4, min: 120 * KB, max: 9 * MB },
-    { folder: 'Comprimidos/ZIP', ext: 'zip', category: 'archive', count: 3, min: 2 * MB, max: 240 * MB },
+    { folder: t('Imágenes/JPEG'), ext: 'jpg', category: 'image', count: 137, min: 900 * KB, max: 11 * MB },
+    { folder: t('Imágenes/Canon CR3'), ext: 'cr3', category: 'image', count: 58, min: 22 * MB, max: 34 * MB },
+    { folder: t('Imágenes/PNG'), ext: 'png', category: 'image', count: 9, min: 40 * KB, max: 3 * MB },
+    { folder: t('Vídeo/MPEG-4'), ext: 'mp4', category: 'video', count: 12, min: 60 * MB, max: 1_900 * MB },
+    { folder: t('Audio/WAV'), ext: 'wav', category: 'audio', count: 6, min: 4 * MB, max: 90 * MB },
+    { folder: t('Documentos/PDF'), ext: 'pdf', category: 'document', count: 4, min: 120 * KB, max: 9 * MB },
+    { folder: t('Comprimidos/ZIP'), ext: 'zip', category: 'archive', count: 3, min: 2 * MB, max: 240 * MB },
   ]
   const groupDirs = new Map<string, number>()
   for (const c of carved) {
@@ -452,7 +453,7 @@ export const fileSignatures: FileSignature[] = [
   { id: 'sig-pdf', name: 'PDF', extension: 'pdf', category: 'document', header: '25 50 44 46 2D', footer: '25 25 45 4F 46', maxSize: 512 * MB, enabled: true, builtin: true },
   { id: 'sig-zip', name: 'ZIP / Office (docx, xlsx, pptx)', extension: 'zip', category: 'archive', header: '50 4B 03 04', footer: '50 4B 05 06', maxSize: 2 * GB, enabled: true, builtin: true },
   { id: 'sig-sqlite', name: 'SQLite', extension: 'sqlite', category: 'other', header: '53 51 4C 69 74 65 20 66 6F 72 6D 61 74 20 33 00', footer: null, maxSize: 4 * GB, enabled: false, builtin: true },
-  { id: 'sig-custom-insv', name: 'Insta360 (personalizado)', extension: 'insv', category: 'video', header: '?? ?? ?? ?? 66 74 79 70 61 76 63 31', footer: null, maxSize: 16 * GB, enabled: true, builtin: false },
+  { id: 'sig-custom-insv', name: t('Insta360 (personalizado)'), extension: 'insv', category: 'video', header: '?? ?? ?? ?? 66 74 79 70 61 76 63 31', footer: null, maxSize: 16 * GB, enabled: true, builtin: false },
 ]
 
 // ─────────────────────────────── Clonados ───────────────────────────────
@@ -490,21 +491,21 @@ export const cloneJobs: CloneJob[] = [
 
 export const logs: LogEntry[] = (
   [
-    ['2026-11-16T09:12:40Z', 'info', 'Escaneo profundo iniciado en /dev/disk4 (WD Elements 25A2, 2,0 TB)'],
-    ['2026-11-16T09:12:41Z', 'info', 'Origen abierto en solo lectura. Tamaño de sector: 512 bytes'],
-    ['2026-11-16T09:12:41Z', 'debug', 'Tabla de particiones GPT válida: 1 partición (exFAT, 2,0 TB)'],
-    ['2026-11-16T09:12:44Z', 'warn', 'Sector de arranque exFAT dañado; usando la copia de respaldo (sector 12)'],
-    ['2026-11-16T09:13:02Z', 'info', 'Fase 1/4 completada: analizando sistema de archivos'],
-    ['2026-11-16T09:41:17Z', 'warn', 'Lectura lenta detectada: 4,8 s para 1 MiB en el sector 612 044 800'],
-    ['2026-11-16T09:41:29Z', 'error', 'Error de lectura en el sector 612 046 848 (reintento 3/3). Sector omitido'],
-    ['2026-11-16T09:41:30Z', 'error', 'Error de lectura en el sector 612 046 849 (reintento 3/3). Sector omitido'],
-    ['2026-11-16T09:58:03Z', 'info', '100 archivos encontrados'],
-    ['2026-11-16T10:22:51Z', 'warn', 'Lectura lenta detectada: 6,1 s para 1 MiB en el sector 901 775 360'],
-    ['2026-11-16T10:23:10Z', 'error', 'Error de lectura en el sector 901 777 412 (reintento 3/3). Sector omitido'],
-    ['2026-11-16T10:23:11Z', 'warn', 'Aviso de fallo de disco: 12 errores de lectura en los últimos 10 minutos'],
-    ['2026-11-16T10:47:36Z', 'info', '250 archivos encontrados'],
-    ['2026-11-16T11:30:12Z', 'debug', 'Punto de control guardado: sector 1 398 101 000'],
-    ['2026-11-16T11:38:49Z', 'info', 'Fase 3/4: buscando firmas de archivo (37 %)'],
+    ['2026-11-16T09:12:40Z', 'info', t('Escaneo profundo iniciado en /dev/disk4 (WD Elements 25A2, 2,0 TB)')],
+    ['2026-11-16T09:12:41Z', 'info', t('Origen abierto en solo lectura. Tamaño de sector: 512 bytes')],
+    ['2026-11-16T09:12:41Z', 'debug', t('Tabla de particiones GPT válida: 1 partición (exFAT, 2,0 TB)')],
+    ['2026-11-16T09:12:44Z', 'warn', t('Sector de arranque exFAT dañado; usando la copia de respaldo (sector 12)')],
+    ['2026-11-16T09:13:02Z', 'info', t('Fase 1/4 completada: analizando sistema de archivos')],
+    ['2026-11-16T09:41:17Z', 'warn', t('Lectura lenta detectada: 4,8 s para 1 MiB en el sector 612 044 800')],
+    ['2026-11-16T09:41:29Z', 'error', t('Error de lectura en el sector 612 046 848 (reintento 3/3). Sector omitido')],
+    ['2026-11-16T09:41:30Z', 'error', t('Error de lectura en el sector 612 046 849 (reintento 3/3). Sector omitido')],
+    ['2026-11-16T09:58:03Z', 'info', t('100 archivos encontrados')],
+    ['2026-11-16T10:22:51Z', 'warn', t('Lectura lenta detectada: 6,1 s para 1 MiB en el sector 901 775 360')],
+    ['2026-11-16T10:23:10Z', 'error', t('Error de lectura en el sector 901 777 412 (reintento 3/3). Sector omitido')],
+    ['2026-11-16T10:23:11Z', 'warn', t('Aviso de fallo de disco: 12 errores de lectura en los últimos 10 minutos')],
+    ['2026-11-16T10:47:36Z', 'info', t('250 archivos encontrados')],
+    ['2026-11-16T11:30:12Z', 'debug', t('Punto de control guardado: sector 1 398 101 000')],
+    ['2026-11-16T11:38:49Z', 'info', t('Fase 3/4: buscando firmas de archivo (37 %)')],
   ] as const
 ).map(([at, level, message], i) => ({ id: i + 1, scanId: ACTIVE_SCAN_ID, level, message, at }))
 

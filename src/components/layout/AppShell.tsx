@@ -4,18 +4,19 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Toaster } from '@/components/ui/Toaster'
 import { useApp } from '@/stores/app'
+import { t } from '@/i18n'
 
 const nav = [
-  { to: '/', label: 'Inicio', icon: Home, end: true },
-  { to: '/source', label: 'Recuperar archivos', icon: HardDrive },
-  { to: '/scans', label: 'Escaneos guardados', icon: History },
-  { to: '/health', label: 'Salud del disco', icon: Activity },
-  { to: '/clone', label: 'Clonar disco', icon: Copy },
+  { to: '/', label: t('Inicio'), icon: Home, end: true },
+  { to: '/source', label: t('Recuperar archivos'), icon: HardDrive },
+  { to: '/scans', label: t('Escaneos guardados'), icon: History },
+  { to: '/health', label: t('Salud del disco'), icon: Activity },
+  { to: '/clone', label: t('Clonar disco'), icon: Copy },
 ]
 
 const secondary = [
-  { to: '/logs', label: 'Registro', icon: ScrollText },
-  { to: '/settings', label: 'Ajustes', icon: Settings },
+  { to: '/logs', label: t('Registro'), icon: ScrollText },
+  { to: '/settings', label: t('Ajustes'), icon: Settings },
 ]
 
 function Item({ to, label, icon: Icon, end }: { to: string; label: string; icon: typeof Home; end?: boolean }) {
@@ -55,13 +56,13 @@ function Navigation() {
   const theme = useApp((s) => s.theme)
   const toggleTheme = useApp((s) => s.toggleTheme)
   return (
-    <nav className="flex flex-1 flex-col gap-0.5 px-2.5 pt-2" aria-label="Principal">
+    <nav className="flex flex-1 flex-col gap-0.5 px-2.5 pt-2" aria-label={t('Principal')}>
       {nav.map((n) => <Item key={n.to} {...n} />)}
       <div className="mt-auto flex flex-col gap-0.5 pb-2.5">
         {secondary.map((n) => <Item key={n.to} {...n} />)}
         <button type="button" onClick={toggleTheme} className="btn btn-ghost justify-start px-2.5 font-medium">
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          {theme === 'dark' ? 'Tema claro' : 'Tema oscuro'}
+          {theme === 'dark' ? t('Tema claro') : t('Tema oscuro')}
         </button>
       </div>
     </nav>
@@ -91,13 +92,13 @@ export function AppShell() {
       {/* Ventana estrecha: cabecera con menú desplegable */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-surface px-4 md:hidden">
         <Brand />
-        <button type="button" className="btn btn-ghost btn-icon" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+        <button type="button" className="btn btn-ghost btn-icon" aria-label={t('Abrir menú')} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
           <Menu size={18} />
         </button>
       </header>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menú">
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t('Menú')}>
           <div className="absolute inset-0 bg-black/50" style={{ animation: 'fade-in 150ms' }} onClick={() => setMenuOpen(false)} />
           <div
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col border-r border-border bg-surface shadow-lg"
@@ -107,7 +108,7 @@ export function AppShell() {
           >
             <div className="flex h-14 items-center justify-between px-4">
               <Brand />
-              <button type="button" className="btn btn-ghost btn-icon" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}>
+              <button type="button" className="btn btn-ghost btn-icon" aria-label={t('Cerrar menú')} onClick={() => setMenuOpen(false)}>
                 <X size={18} />
               </button>
             </div>

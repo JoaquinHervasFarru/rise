@@ -11,12 +11,13 @@ import { scanKindLabel, scanStatusLabel, scanStatusTone } from '@/lib/labels'
 import { scanHref } from '@/lib/routes'
 import { scanTitle } from '@/lib/scanName'
 import { useApp } from '@/stores/app'
+import { t } from '@/i18n'
 
 const actions = [
-  { to: '/source', icon: HardDrive, title: 'Recuperar archivos', text: 'Escanea un disco, una tarjeta o una imagen y recupera lo que encuentres.' },
-  { to: '/scans', icon: History, title: 'Ver escaneos guardados', text: 'Reabre resultados anteriores sin volver a escanear.' },
-  { to: '/health', icon: Activity, title: 'Salud del disco', text: 'Comprueba si un disco está fallando antes de confiarle tus datos.' },
-  { to: '/clone', icon: Copy, title: 'Clonar disco', text: 'Copia un disco que está fallando a una imagen o a otro disco antes de trabajar con él.' },
+  { to: '/source', icon: HardDrive, title: t('Recuperar archivos'), text: t('Escanea un disco, una tarjeta o una imagen y recupera lo que encuentres.') },
+  { to: '/scans', icon: History, title: t('Ver escaneos guardados'), text: t('Reabre resultados anteriores sin volver a escanear.') },
+  { to: '/health', icon: Activity, title: t('Salud del disco'), text: t('Comprueba si un disco está fallando antes de confiarle tus datos.') },
+  { to: '/clone', icon: Copy, title: t('Clonar disco'), text: t('Copia un disco que está fallando a una imagen o a otro disco antes de trabajar con él.') },
 ]
 
 export function HomePage() {
@@ -25,7 +26,7 @@ export function HomePage() {
   const roots = devices.filter((d) => d.parentId === null)
 
   return (
-    <Page title="¿Qué necesitas recuperar?" description="La app nunca escribe en el disco de origen: todo se lee en modo de solo lectura.">
+    <Page title={t('¿Qué necesitas recuperar?')} description={t('La app nunca escribe en el disco de origen: todo se lee en modo de solo lectura.')}>
       <div className="grid gap-3 sm:grid-cols-2">
         {actions.map(({ to, icon: Icon, title, text }) => (
           <Link key={to} to={to} className="card pressable group flex gap-3.5 p-4 hover:border-border-strong hover:bg-surface-raised">
@@ -44,13 +45,13 @@ export function HomePage() {
       </div>
 
       <section className="mt-9">
-        <h2 className="eyebrow mb-2.5">Discos detectados</h2>
+        <h2 className="eyebrow mb-2.5">{t('Discos detectados')}</h2>
         <div className="card overflow-hidden">
           {!loaded ? (
             <SkeletonRows rows={4} />
           ) : roots.length === 0 ? (
-            <EmptyState icon={Unplug} title="No se detecta ningún disco">
-              Conecta el disco o la tarjeta y espera unos segundos. Si no aparece, prueba con otro cable o puerto.
+            <EmptyState icon={Unplug} title={t('No se detecta ningún disco')}>
+              {t('Conecta el disco o la tarjeta y espera unos segundos. Si no aparece, prueba con otro cable o puerto.')}
             </EmptyState>
           ) : (
             <ul className="divide-y divide-border">
@@ -63,24 +64,24 @@ export function HomePage() {
       </section>
 
       <section className="mt-9">
-        <h2 className="eyebrow mb-2.5">Escaneos recientes</h2>
+        <h2 className="eyebrow mb-2.5">{t('Escaneos recientes')}</h2>
         <div className="card overflow-hidden">
           {!loaded ? (
             <SkeletonRows rows={4} />
           ) : scans.length === 0 ? (
-            <EmptyState icon={History} title="Aún no has hecho ningún escaneo" action={<Link to="/source" className="btn btn-primary">Empezar un escaneo</Link>}>
-              Cuando escanees un disco, sus resultados quedarán guardados aquí.
+            <EmptyState icon={History} title={t('Aún no has hecho ningún escaneo')} action={<Link to="/source" className="btn btn-primary">{t('Empezar un escaneo')}</Link>}>
+              {t('Cuando escanees un disco, sus resultados quedarán guardados aquí.')}
             </EmptyState>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-subtle">
-                  <th className="px-4 py-2 font-medium">Origen</th>
-                  <th className="hidden px-4 py-2 font-medium md:table-cell">Tipo</th>
-                  <th className="px-4 py-2 font-medium">Estado</th>
-                  <th className="px-4 py-2 text-right font-medium">Archivos</th>
-                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">Tamaño</th>
-                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">Iniciado</th>
+                  <th className="px-4 py-2 font-medium">{t('Origen')}</th>
+                  <th className="hidden px-4 py-2 font-medium md:table-cell">{t('Tipo')}</th>
+                  <th className="px-4 py-2 font-medium">{t('Estado')}</th>
+                  <th className="px-4 py-2 text-right font-medium">{t('Archivos')}</th>
+                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">{t('Tamaño')}</th>
+                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">{t('Iniciado')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -103,7 +104,7 @@ export function HomePage() {
                         {(s.status === 'running' || s.status === 'paused') && (
                           <>
                             <div className="hidden w-16 sm:block">
-                              <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={`Progreso del escaneo de ${scanTitle(s, devices)}`} />
+                              <ProgressBar value={s.progress} tone={s.status === 'paused' ? 'warning' : 'accent'} label={t('Progreso del escaneo de {0}', { 0: scanTitle(s, devices) })} />
                             </div>
                             <span className="num text-xs text-subtle">{formatPercent(s.progress)}</span>
                           </>

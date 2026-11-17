@@ -4,6 +4,7 @@
  */
 import type { Device, HealthCheck, SegmentStatus, SmartReport, SurfaceSegment } from '@/types'
 import { devices } from './data'
+import { t } from '@/i18n'
 
 const MB = 1000 ** 2
 const SEGMENTS = 240
@@ -95,16 +96,16 @@ export const healthChecks: HealthCheck[] = [
       powerOnHours: 21_946,
       powerCycles: 3_812,
       attributes: [
-        { id: 5, name: 'Sectores reasignados', value: '184', status: 'failing', hint: 'El disco ya ha sustituido sectores dañados por los de reserva.' },
-        { id: 197, name: 'Sectores pendientes', value: '62', status: 'failing', hint: 'Sectores inestables que el disco aún no ha logrado leer.' },
-        { id: 198, name: 'Sectores irrecuperables', value: '17', status: 'warning', hint: 'Sectores que fallaron también en la comprobación en reposo.' },
-        { id: 199, name: 'Errores de transferencia (CRC)', value: '0', status: 'good', hint: 'Descarta un problema de cable o conexión.' },
-        { id: 10, name: 'Reintentos de arranque del motor', value: '0', status: 'good', hint: 'El motor arranca a la primera.' },
-        { id: 194, name: 'Temperatura', value: '41 °C', status: 'good', hint: 'Dentro del rango normal de trabajo.' },
+        { id: 5, name: t('Sectores reasignados'), value: '184', status: 'failing', hint: t('El disco ya ha sustituido sectores dañados por los de reserva.') },
+        { id: 197, name: t('Sectores pendientes'), value: '62', status: 'failing', hint: t('Sectores inestables que el disco aún no ha logrado leer.') },
+        { id: 198, name: t('Sectores irrecuperables'), value: '17', status: 'warning', hint: t('Sectores que fallaron también en la comprobación en reposo.') },
+        { id: 199, name: t('Errores de transferencia (CRC)'), value: '0', status: 'good', hint: t('Descarta un problema de cable o conexión.') },
+        { id: 10, name: t('Reintentos de arranque del motor'), value: '0', status: 'good', hint: t('El motor arranca a la primera.') },
+        { id: 194, name: t('Temperatura'), value: '41 °C', status: 'good', hint: t('Dentro del rango normal de trabajo.') },
       ],
     },
     'failing',
-    'El disco tiene zonas ilegibles y sigue perdiendo sectores. Clónalo antes de hacer cualquier otra cosa.',
+    t('El disco tiene zonas ilegibles y sigue perdiendo sectores. Clónalo antes de hacer cualquier otra cosa.'),
     '2026-11-16T07:02:10Z',
     '2026-11-16T08:49:31Z',
   ),
@@ -118,15 +119,15 @@ export const healthChecks: HealthCheck[] = [
       powerOnHours: 6_204,
       powerCycles: 1_190,
       attributes: [
-        { id: 1, name: 'Desgaste acumulado', value: '4 %', status: 'good', hint: 'Porcentaje de la vida útil estimada ya consumido.' },
-        { id: 2, name: 'Bloques de reserva disponibles', value: '100 %', status: 'good', hint: 'Reserva intacta para sustituir bloques dañados.' },
-        { id: 3, name: 'Errores de integridad de datos', value: '0', status: 'good', hint: 'Sin datos corruptos detectados por el controlador.' },
-        { id: 4, name: 'Apagados inesperados', value: '23', status: 'good', hint: 'Cortes de alimentación sin apagado limpio.' },
-        { id: 5, name: 'Temperatura', value: '36 °C', status: 'good', hint: 'Dentro del rango normal de trabajo.' },
+        { id: 1, name: t('Desgaste acumulado'), value: '4 %', status: 'good', hint: t('Porcentaje de la vida útil estimada ya consumido.') },
+        { id: 2, name: t('Bloques de reserva disponibles'), value: '100 %', status: 'good', hint: t('Reserva intacta para sustituir bloques dañados.') },
+        { id: 3, name: t('Errores de integridad de datos'), value: '0', status: 'good', hint: t('Sin datos corruptos detectados por el controlador.') },
+        { id: 4, name: t('Apagados inesperados'), value: '23', status: 'good', hint: t('Cortes de alimentación sin apagado limpio.') },
+        { id: 5, name: t('Temperatura'), value: '36 °C', status: 'good', hint: t('Dentro del rango normal de trabajo.') },
       ],
     },
     'good',
-    'Sin errores de lectura y velocidad uniforme en toda la superficie.',
+    t('Sin errores de lectura y velocidad uniforme en toda la superficie.'),
     '2026-11-10T19:20:00Z',
     '2026-11-10T19:27:44Z',
   ),
@@ -136,7 +137,7 @@ export const healthChecks: HealthCheck[] = [
     { seed: 90, outer: 88, inner: 84, jitter: 10, defects: [{ at: 0.82, width: 1, unreadable: 0 }] },
     null,
     'warning',
-    'Tres tramos leen mucho más lento de lo normal. La tarjeta funciona, pero conviene sustituirla.',
+    t('Tres tramos leen mucho más lento de lo normal. La tarjeta funciona, pero conviene sustituirla.'),
     '2026-11-15T17:40:02Z',
     '2026-11-15T17:53:18Z',
   ),

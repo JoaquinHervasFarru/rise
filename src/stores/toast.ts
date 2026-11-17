@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { t } from '@/i18n'
 
 export type ToastTone = 'success' | 'info' | 'danger'
 
@@ -17,7 +18,7 @@ let nextId = 1
 
 export const useToasts = create<ToastState>((set) => ({
   toasts: [],
-  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((item) => item.id !== id) })),
 }))
 
 /** Confirmación breve de una acción. Se cierra sola. */
@@ -37,7 +38,7 @@ export async function notify(action: Promise<unknown>, ok?: string): Promise<boo
     if (ok) toast(ok)
     return true
   } catch (e) {
-    toast(e instanceof Error ? e.message : 'Algo salió mal. Inténtalo de nuevo.', 'danger')
+    toast(e instanceof Error ? e.message : t('Algo salió mal. Inténtalo de nuevo.'), 'danger')
     return false
   }
 }
