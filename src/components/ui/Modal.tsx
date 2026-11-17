@@ -26,7 +26,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="flex items-center justify-between px-5 pt-4">
           <h2 className="text-lg">{title}</h2>
-          <button type="button" className="btn btn-ghost btn-icon -mr-2" aria-label={t('Cerrar')} onClick={onClose}>
+          <button type="button" className="btn btn-ghost btn-icon -me-2" aria-label={t('Cerrar')} onClick={onClose}>
             <X size={16} />
           </button>
         </div>

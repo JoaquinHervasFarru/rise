@@ -252,6 +252,21 @@
     font-variant-numeric: tabular-nums;
     font-size: 0.92em;
   }
+  /* Cifras, rutas y unidades se leen siempre de izquierda a derecha, también en árabe. */
+  span.num,
+  code.num,
+  span.font-mono,
+  p.font-mono,
+  input.font-mono,
+  code {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  /* …pero un campo de ruta sigue alineado al inicio de la línea de lectura. */
+  [dir='rtl'] input.font-mono,
+  [dir='rtl'] p.font-mono {
+    text-align: right;
+  }
 }
 
 @utility drag-region {
@@ -277,13 +292,24 @@
     opacity: 0;
   }
 }
-@keyframes slide-in-left {
+/* Paneles que entran desde el borde inicial o final de la línea de lectura. */
+@keyframes slide-in-start {
   from {
     transform: translateX(-100%);
   }
 }
-@keyframes slide-in-right {
+@keyframes slide-in-end {
   from {
     transform: translateX(100%);
+  }
+}
+@keyframes slide-in-start-rtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-in-end-rtl {
+  from {
+    transform: translateX(-100%);
   }
 }

@@ -44,7 +44,7 @@ export function ReadSpeedChart({ segments, totalBytes }: { segments: SurfaceSegm
   const active = hover == null ? null : segments[hover]
 
   return (
-    <div ref={wrap} className="relative">
+    <div ref={wrap} className="relative" dir="ltr">
       <svg
         width={width}
         height={HEIGHT}

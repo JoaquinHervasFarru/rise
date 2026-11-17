@@ -52,7 +52,7 @@ export function RecoveryPage() {
     return () => clearInterval(timer)
   }, [step, files.length])
 
-  const back = <Link to={`/scans/${scanId}/results`} className="btn btn-ghost"><ArrowLeft size={15} /> {t('Volver a los resultados')}</Link>
+  const back = <Link to={`/scans/${scanId}/results`} className="btn btn-ghost"><ArrowLeft size={15} className="rtl:rotate-180" /> {t('Volver a los resultados')}</Link>
 
   if (!loaded || marked.loading) {
     return <Page title={t('Recuperar archivos')} width="max-w-3xl"><div className="card"><SkeletonRows rows={4} /></div></Page>

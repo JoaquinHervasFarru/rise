@@ -10,13 +10,13 @@ export function HexViewer({ dump }: { dump: HexDump }) {
   for (let i = 0; i < dump.bytes.length; i += 16) rows.push(dump.bytes.slice(i, i + 16))
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface-sunken p-2.5" data-selectable>
+    <div className="overflow-x-auto rounded-md border border-border bg-surface-sunken p-2.5" data-selectable dir="ltr">
       <table className="font-mono text-2xs leading-[1.35rem] whitespace-pre">
         <tbody>
           {rows.map((row, r) => (
             <tr key={r}>
-              <td className="pr-3 text-subtle">{formatHexOffset(dump.offset + r * 16)}</td>
-              <td className="pr-3 text-muted">
+              <td className="pe-3 text-subtle">{formatHexOffset(dump.offset + r * 16)}</td>
+              <td className="pe-3 text-muted">
                 {row.slice(0, 8).map(hex).join(' ')}
                 {'  '}
                 {row.slice(8).map(hex).join(' ')}

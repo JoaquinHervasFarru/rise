@@ -107,8 +107,8 @@ export function SettingsPage() {
         </button>
       </div>
       <div className="relative mb-2">
-        <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
-        <input className="input pl-9" placeholder={t('Buscar por nombre o extensión')} aria-label={t('Buscar tipos de archivo')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Search size={15} className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 text-subtle" />
+        <input className="input ps-9" placeholder={t('Buscar por nombre o extensión')} aria-label={t('Buscar tipos de archivo')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <div className="card overflow-hidden">
         {!loaded ? (

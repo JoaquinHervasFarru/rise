@@ -108,7 +108,7 @@ export function ScanTypePage() {
       </div>
 
       <div className="mt-auto flex items-center gap-2 pt-6">
-        <Link to="/source" className="btn btn-ghost"><ArrowLeft size={15} /> {t('Atrás')}</Link>
+        <Link to="/source" className="btn btn-ghost"><ArrowLeft size={15} className="rtl:rotate-180" /> {t('Atrás')}</Link>
         <div className="flex-1" />
         <button type="button" className="btn btn-primary" disabled={starting} onClick={() => void start(device.id)}>
           <Play size={15} /> {starting ? t('Iniciando…') : t('Iniciar escaneo')}

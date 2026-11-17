@@ -2,7 +2,9 @@
  * Inglés. La clave es el texto de origen en español; el valor, su traducción.
  * También es el idioma de respaldo para quien no usa español ni inglés.
  *
- * Para añadir un idioma: copia este archivo, traduce los valores y regístralo en ./index.ts.
+ * Es el diccionario de referencia: de sus claves sale el tipo que deben cumplir los demás.
+ * Para añadir un idioma: copia este archivo como <código>.ts, traduce los valores y añade
+ * el código a `supported` en ../index.ts.
  */
 export const en = {
   'Lecturas lentas': 'Slow reads',

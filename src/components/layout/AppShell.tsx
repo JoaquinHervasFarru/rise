@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Toaster } from '@/components/ui/Toaster'
 import { useApp } from '@/stores/app'
-import { t } from '@/i18n'
+import { isRtl, t } from '@/i18n'
 
 const nav = [
   { to: '/', label: t('Inicio'), icon: Home, end: true },
@@ -84,7 +84,7 @@ export function AppShell() {
   return (
     <div className="flex h-full flex-col md:flex-row">
       {/* Escritorio: barra lateral fija */}
-      <aside className="hidden w-(--sidebar-width) shrink-0 flex-col border-r border-border bg-surface md:flex">
+      <aside className="hidden w-(--sidebar-width) shrink-0 flex-col border-e border-border bg-surface md:flex">
         <div className="drag-region flex h-16 items-center px-4"><Brand /></div>
         <Navigation />
       </aside>
@@ -101,8 +101,8 @@ export function AppShell() {
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t('Menú')}>
           <div className="absolute inset-0 bg-black/50" style={{ animation: 'fade-in 150ms' }} onClick={() => setMenuOpen(false)} />
           <div
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col border-r border-border bg-surface shadow-lg"
-            style={{ animation: 'slide-in-left 220ms var(--ease-out)' }}
+            className="absolute inset-y-0 start-0 flex w-72 max-w-[85%] flex-col border-e border-border bg-surface shadow-lg"
+            style={{ animation: `${isRtl ? 'slide-in-start-rtl' : 'slide-in-start'} 220ms var(--ease-out)` }}
             // Al elegir un destino, el menú se cierra solo.
             onClick={(e) => (e.target as HTMLElement).closest('a') && setMenuOpen(false)}
           >

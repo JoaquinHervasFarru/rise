@@ -16,7 +16,7 @@ import { useAsync } from '@/lib/useAsync'
 import { useApp } from '@/stores/app'
 import { notify, toast } from '@/stores/toast'
 import type { FileCategory, FoundFile } from '@/types'
-import { locale, t, tn } from '@/i18n'
+import { isRtl, locale, t, tn } from '@/i18n'
 
 const categories: FileCategory[] = ['image', 'video', 'audio', 'document', 'archive', 'other']
 
@@ -129,7 +129,7 @@ export function ResultsPage() {
             </p>
           </div>
           <div className="relative w-full sm:w-72">
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
+            <Search size={15} className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 text-subtle" />
             <input
               className="input px-9"
               placeholder={t('Buscar por nombre en todo el escaneo')}
@@ -138,7 +138,7 @@ export function ResultsPage() {
               onChange={(e) => setQuery(e.target.value)}
             />
             {query && (
-              <button type="button" aria-label={t('Borrar búsqueda')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded text-subtle hover:text-text" onClick={() => setQuery('')}>
+              <button type="button" aria-label={t('Borrar búsqueda')} className="absolute top-1/2 end-2 grid size-6 -translate-y-1/2 place-items-center rounded text-subtle hover:text-text" onClick={() => setQuery('')}>
                 <X size={14} />
               </button>
             )}
@@ -165,7 +165,7 @@ export function ResultsPage() {
 
       <div className="flex min-h-0 flex-1">
         {/* Árbol de carpetas (solo en ventanas anchas; en estrechas se navega con las migas) */}
-        <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-border p-2 lg:block">
+        <aside className="hidden w-64 shrink-0 overflow-y-auto border-e border-border p-2 lg:block">
           <FolderTree scanId={scanId} selectedId={folderId} openIds={openIds} onSelect={goTo} />
         </aside>
 
@@ -182,7 +182,7 @@ export function ResultsPage() {
                 </button>
                 {(crumbs.data ?? []).map((c, i, arr) => (
                   <span key={c.id} className="flex shrink-0 items-center gap-0.5">
-                    <ChevronRight size={13} className="text-subtle" />
+                    <ChevronRight size={13} className="text-subtle rtl:rotate-180" />
                     <button
                       type="button"
                       className={clsx('pressable rounded px-1.5 py-0.5 hover:bg-surface-hover', i === arr.length - 1 ? 'font-medium' : 'text-muted')}
@@ -230,8 +230,8 @@ export function ResultsPage() {
           <>
             <div className="fixed inset-0 z-30 bg-black/50 xl:hidden" style={{ animation: 'fade-in 150ms' }} onClick={() => setActive(null)} />
             <aside
-              className="fixed inset-y-0 right-0 z-30 w-[22rem] max-w-full border-l border-border bg-surface shadow-lg xl:static xl:z-auto xl:shadow-none"
-              style={{ animation: 'slide-in-right 220ms var(--ease-out)' }}
+              className="fixed inset-y-0 end-0 z-30 w-[22rem] max-w-full border-s border-border bg-surface shadow-lg xl:static xl:z-auto xl:shadow-none"
+              style={{ animation: `${isRtl ? 'slide-in-end-rtl' : 'slide-in-end'} 220ms var(--ease-out)` }}
             >
               <PreviewPane file={activeFile} onClose={() => setActive(null)} onToggle={(m) => toggle(activeFile, m)} />
             </aside>

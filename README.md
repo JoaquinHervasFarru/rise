@@ -13,12 +13,18 @@ Herramientas: escaneo rápido, escaneo profundo, archivos borrados, salud del di
 
 ## Idioma
 
-La app toma el idioma del sistema operativo al arrancar. Hay español e inglés; con cualquier
-otro idioma se muestra en inglés. Fechas y números siguen la configuración regional del sistema.
+La app toma el idioma del sistema operativo al arrancar. Idiomas disponibles: español, inglés,
+alemán, francés, árabe, portugués, sueco, croata, chino mandarín (simplificado), japonés y ruso.
+Con cualquier otro idioma se muestra en inglés. Fechas y números siguen la configuración
+regional del sistema, y en árabe la interfaz se dispone de derecha a izquierda.
 
 El texto de origen es el español (`t('Escaneos guardados')`) y cada idioma es un diccionario en
-`src/i18n/`. Para añadir uno: copia `en.ts`, traduce los valores y regístralo en `index.ts`.
-Usar un texto sin traducir es un error de compilación.
+`src/i18n/locales/`. Solo se carga el del idioma en uso. Para añadir uno: copia `en.ts` como
+`<código>.ts`, traduce los valores y añade el código a `supported` en `src/i18n/index.ts`.
+Un texto sin traducir en cualquier idioma es un error de compilación.
+
+Al maquetar, usa clases lógicas de Tailwind (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`,
+`text-start`, `text-end`) en lugar de las de izquierda y derecha, para que el árabe se refleje bien.
 
 ## Preparar el equipo
 

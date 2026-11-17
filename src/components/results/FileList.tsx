@@ -98,8 +98,8 @@ export function FileList({ rows, sort, onSort, activeId, onOpen, onToggle, onTog
                     f.quality && <Badge tone={qualityTone[f.quality]}>{qualityLabel[f.quality]}</Badge>
                   )}
                 </span>
-                <span className="num text-right text-muted">{formatBytes(f.sizeBytes)}</span>
-                <span className="hidden truncate text-right text-xs text-muted @2xl:block">{formatDate(f.modifiedAt)}</span>
+                <span className="num text-end text-muted">{formatBytes(f.sizeBytes)}</span>
+                <span className="hidden truncate text-end text-xs text-muted @2xl:block">{formatDate(f.modifiedAt)}</span>
               </div>
             )
           })}

@@ -38,16 +38,16 @@ export function DriveRow({ device, volumes }: { device: Device; volumes: Device[
       </div>
 
       {volumes.map((v) => (
-        <div key={v.id} className="mt-2.5 ml-12 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <div key={v.id} className="mt-2.5 ms-12 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="truncate text-muted sm:w-36">{v.name}</span>
           <Badge>{v.fileSystem}</Badge>
           {v.isBootVolume && <Badge tone="info">{t('Arranque')}</Badge>}
-          <div className="ml-auto hidden w-32 md:block">
+          <div className="ms-auto hidden w-32 md:block">
             {v.usedBytes != null && (
               <ProgressBar value={v.usedBytes / v.sizeBytes} tone="muted" label={t('Espacio usado en {0}', { 0: v.name })} />
             )}
           </div>
-          <span className="num ml-auto text-right text-xs text-subtle md:ml-0 md:w-40">
+          <span className="num ms-auto text-end text-xs text-subtle md:ms-0 md:w-40">
             {v.usedBytes != null && t('{0} de {1}', { 0: formatBytes(v.usedBytes), 1: formatBytes(v.sizeBytes) })}
           </span>
         </div>

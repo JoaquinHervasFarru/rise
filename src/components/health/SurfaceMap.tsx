@@ -27,6 +27,7 @@ export function SurfaceMap({ segments }: { segments: SurfaceSegment[] }) {
     <div>
       <div
         className="grid grid-cols-20 gap-0.5 sm:grid-cols-40"
+        dir="ltr"
         onMouseLeave={() => setHovered(null)}
         role="img"
         aria-label={t('Mapa de superficie con {0} tramos. El detalle de las zonas con problemas está en la tabla inferior.', { 0: segments.length })}

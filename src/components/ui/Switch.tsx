@@ -10,7 +10,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       onClick={() => onChange(!checked)}
       className={clsx('relative h-5 w-9 shrink-0 rounded-full transition-colors', checked ? 'bg-accent' : 'bg-border-strong')}
     >
-      <span className={clsx('absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform', checked && 'translate-x-4')} />
+      <span className={clsx('absolute top-0.5 start-0.5 size-4 rounded-full bg-white shadow-sm transition-transform', checked && 'translate-x-4 rtl:-translate-x-4')} />
     </button>
   )
 }

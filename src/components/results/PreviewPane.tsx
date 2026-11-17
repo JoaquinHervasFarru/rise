@@ -22,7 +22,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
       <dt className="shrink-0 text-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right">{children}</dd>
+      <dd className="min-w-0 truncate text-end">{children}</dd>
     </div>
   )
 }
@@ -36,7 +36,7 @@ export function PreviewPane({ file, onClose, onToggle }: { file: FoundFile; onCl
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <FileIcon file={file} />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" data-selectable>{file.name}</h2>
-        <button type="button" className="btn btn-ghost btn-icon -mr-2" aria-label={t('Cerrar detalle')} onClick={onClose}>
+        <button type="button" className="btn btn-ghost btn-icon -me-2" aria-label={t('Cerrar detalle')} onClick={onClose}>
           <X size={16} />
         </button>
       </div>

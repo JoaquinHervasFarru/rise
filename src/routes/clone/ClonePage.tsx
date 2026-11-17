@@ -274,7 +274,7 @@ export function ClonePage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{name(j.sourceId)}</span>
                     <Badge tone={completed ? 'success' : isRunning ? 'accent' : 'warning'}>{completed ? t('Completado') : isRunning ? t('Clonando') : t('En pausa')}</Badge>
-                    <span className="ml-auto text-xs text-subtle">{t('Iniciado el')} {formatDate(j.startedAt)}</span>
+                    <span className="ms-auto text-xs text-subtle">{t('Iniciado el')} {formatDate(j.startedAt)}</span>
                   </div>
                   <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted">
                     <TargetIcon size={13} className="shrink-0" />
@@ -296,7 +296,7 @@ export function ClonePage() {
                     ) : (
                       <span className="flex items-center gap-1.5 text-muted"><CircleCheck size={14} className="text-success" /> {t('Sin errores de lectura')}</span>
                     )}
-                    <div className="ml-auto flex items-center gap-1">
+                    <div className="ms-auto flex items-center gap-1">
                       {!completed && (
                         <button
                           type="button"

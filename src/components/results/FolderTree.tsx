@@ -26,10 +26,10 @@ function Node({ dir, depth, ...props }: Props & { dir: FoundFile; depth: number 
     <li role="treeitem" aria-expanded={open} aria-selected={selected}>
       <div
         className={clsx(
-          'pressable flex h-8 cursor-pointer items-center gap-1 rounded-md pr-2 text-sm',
+          'pressable flex h-8 cursor-pointer items-center gap-1 rounded-md pe-2 text-sm',
           selected ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-hover hover:text-text',
         )}
-        style={{ paddingLeft: 4 + depth * 14 }}
+        style={{ paddingInlineStart: 4 + depth * 14 }}
         onClick={() => props.onSelect(dir.id)}
       >
         <button
@@ -41,7 +41,7 @@ function Node({ dir, depth, ...props }: Props & { dir: FoundFile; depth: number 
             setToggled(!open)
           }}
         >
-          <ChevronRight size={13} className={clsx('transition-transform', open && 'rotate-90')} />
+          <ChevronRight size={13} className={clsx('transition-transform', open ? 'rotate-90' : 'rtl:rotate-180')} />
         </button>
         <Icon size={15} className="shrink-0" />
         <span className="min-w-0 flex-1 truncate">{dir.name}</span>
@@ -58,7 +58,7 @@ function Level({ parentId, depth, ...props }: Props & { parentId: number | null;
 
   if (loading) {
     return (
-      <div className="space-y-2 py-1.5" style={{ paddingLeft: 28 + depth * 14 }}>
+      <div className="space-y-2 py-1.5" style={{ paddingInlineStart: 28 + depth * 14 }}>
         <Skeleton className="h-3 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
       </div>

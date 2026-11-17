@@ -29,8 +29,8 @@ export function LogsPage() {
   return (
     <Page title={t('Registro')} description={t('Lo que ha hecho el motor, paso a paso. Útil para entender un fallo o pedir ayuda.')} width="max-w-4xl">
       <div className="relative mb-2">
-        <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
-        <input className="input pl-9" placeholder={t('Buscar en el registro, por ejemplo «sector» o «lenta»')} aria-label={t('Buscar en el registro')} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Search size={15} className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 text-subtle" />
+        <input className="input ps-9" placeholder={t('Buscar en el registro, por ejemplo «sector» o «lenta»')} aria-label={t('Buscar en el registro')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <div className="mb-3 flex gap-1.5 overflow-x-auto" role="group" aria-label={t('Filtrar por nivel')}>
         {levels.map((l) => (

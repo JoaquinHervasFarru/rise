@@ -90,7 +90,7 @@ export function HealthPage() {
             aria-selected={d.id === selected?.id}
             onClick={() => navigate(`/health/${d.id}`)}
             className={clsx(
-              'pressable rounded-md border px-3 py-2 text-left',
+              'pressable rounded-md border px-3 py-2 text-start',
               d.id === selected?.id ? 'border-accent bg-accent-soft' : 'border-border bg-surface hover:border-border-strong',
             )}
           >
@@ -166,12 +166,12 @@ export function HealthPage() {
               <div className="card overflow-x-auto">
                 <table className="w-full min-w-[34rem] text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-xs text-subtle">
+                    <tr className="border-b border-border text-start text-xs text-subtle">
                       <th className="px-4 py-2 font-medium">{t('Posición')}</th>
                       <th className="px-4 py-2 font-medium">{t('Estado')}</th>
-                      <th className="px-4 py-2 text-right font-medium">{t('Tamaño')}</th>
-                      <th className="px-4 py-2 text-right font-medium">{t('Velocidad mínima')}</th>
-                      <th className="px-4 py-2 text-right font-medium">{t('Errores de lectura')}</th>
+                      <th className="px-4 py-2 text-end font-medium">{t('Tamaño')}</th>
+                      <th className="px-4 py-2 text-end font-medium">{t('Velocidad mínima')}</th>
+                      <th className="px-4 py-2 text-end font-medium">{t('Errores de lectura')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -181,9 +181,9 @@ export function HealthPage() {
                         <td className="px-4 py-2.5">
                           <Badge tone={z.worst === 'unreadable' ? 'danger' : 'warning'}>{segmentLabel[z.worst]}</Badge>
                         </td>
-                        <td className="num px-4 py-2.5 text-right text-muted">{formatBytes(z.end - z.start, 0)}</td>
-                        <td className="num px-4 py-2.5 text-right text-muted">{z.min === 0 ? '—' : `${formatBytes(z.min, 0)}/s`}</td>
-                        <td className="num px-4 py-2.5 text-right">{formatCount(z.errors)}</td>
+                        <td className="num px-4 py-2.5 text-end text-muted">{formatBytes(z.end - z.start, 0)}</td>
+                        <td className="num px-4 py-2.5 text-end text-muted">{z.min === 0 ? '—' : `${formatBytes(z.min, 0)}/s`}</td>
+                        <td className="num px-4 py-2.5 text-end">{formatCount(z.errors)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -209,7 +209,7 @@ export function HealthPage() {
                         <div className="text-xs text-subtle">{a.hint}</div>
                       </div>
                       <span className="num">{a.value}</span>
-                      <span className="w-28 shrink-0 text-right"><Badge tone={tone[a.status]}>{healthLabel[a.status]}</Badge></span>
+                      <span className="w-28 shrink-0 text-end"><Badge tone={tone[a.status]}>{healthLabel[a.status]}</Badge></span>
                     </li>
                   ))}
                 </ul>

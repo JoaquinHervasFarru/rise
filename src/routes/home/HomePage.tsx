@@ -36,7 +36,7 @@ export function HomePage() {
             <div>
               <div className="flex items-center gap-1.5 font-semibold">
                 {title}
-                <ArrowRight size={14} className="text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+                <ArrowRight size={14} className="text-subtle transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 group-hover:text-accent" />
               </div>
               <p className="mt-0.5 text-sm text-muted">{text}</p>
             </div>
@@ -75,13 +75,13 @@ export function HomePage() {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-subtle">
+                <tr className="border-b border-border text-start text-xs text-subtle">
                   <th className="px-4 py-2 font-medium">{t('Origen')}</th>
                   <th className="hidden px-4 py-2 font-medium md:table-cell">{t('Tipo')}</th>
                   <th className="px-4 py-2 font-medium">{t('Estado')}</th>
-                  <th className="px-4 py-2 text-right font-medium">{t('Archivos')}</th>
-                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">{t('Tamaño')}</th>
-                  <th className="hidden px-4 py-2 text-right font-medium lg:table-cell">{t('Iniciado')}</th>
+                  <th className="px-4 py-2 text-end font-medium">{t('Archivos')}</th>
+                  <th className="hidden px-4 py-2 text-end font-medium lg:table-cell">{t('Tamaño')}</th>
+                  <th className="hidden px-4 py-2 text-end font-medium lg:table-cell">{t('Iniciado')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -111,9 +111,9 @@ export function HomePage() {
                         )}
                       </div>
                     </td>
-                    <td className="num px-4 py-2.5 text-right">{formatCount(s.filesFound)}</td>
-                    <td className="num hidden px-4 py-2.5 text-right text-muted lg:table-cell">{formatBytes(s.bytesFound)}</td>
-                    <td className="hidden px-4 py-2.5 text-right text-muted lg:table-cell">{formatDate(s.startedAt)}</td>
+                    <td className="num px-4 py-2.5 text-end">{formatCount(s.filesFound)}</td>
+                    <td className="num hidden px-4 py-2.5 text-end text-muted lg:table-cell">{formatBytes(s.bytesFound)}</td>
+                    <td className="hidden px-4 py-2.5 text-end text-muted lg:table-cell">{formatDate(s.startedAt)}</td>
                   </tr>
                 ))}
               </tbody>

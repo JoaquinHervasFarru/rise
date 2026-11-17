@@ -16,7 +16,7 @@ function Option({ device, indent, selected, onSelect, onRemove }: { device: Devi
     <label
       className={clsx(
         'flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors',
-        indent && 'pl-11',
+        indent && 'ps-11',
         selected ? 'bg-accent-soft' : 'hover:bg-surface-hover',
       )}
     >
@@ -37,7 +37,7 @@ function Option({ device, indent, selected, onSelect, onRemove }: { device: Devi
       {onRemove && (
         <button
           type="button"
-          className="btn btn-ghost btn-icon -mr-2 hover:text-danger"
+          className="btn btn-ghost btn-icon -me-2 hover:text-danger"
           aria-label={t('Quitar {0} de la lista', { 0: device.name })}
           onClick={(e) => {
             e.preventDefault()
@@ -114,7 +114,7 @@ export function SourcePage() {
           <Activity size={15} /> {t('Revisar salud')}
         </button>
         <button type="button" className="btn btn-primary" disabled={!selected} onClick={() => navigate(`/source/${selectedId}/scan`)}>
-          {t('Continuar')} <ArrowRight size={15} />
+          {t('Continuar')} <ArrowRight size={15} className="rtl:rotate-180" />
         </button>
       </div>
     </div>
