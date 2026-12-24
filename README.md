@@ -73,9 +73,7 @@ npm run tauri build
 El resultado queda en `target/release/bundle/`: un `Rise from the Graveyard.app` y un `.dmg` en macOS,
 o un instalador `.exe` en Windows. Se instala y se abre con doble clic, sin Node ni Rust.
 
-Para que GitHub la compile sola en cada push (macOS y Windows), copia
-`ci/github-build-workflow.yml` a `.github/workflows/build.yml`. Los instaladores se
-descargan desde la pestaña **Actions** → última ejecución → **Artifacts**.
+GitHub puede compilarla sola en cada push; ver «Integración continua» más abajo.
 
 > La app aún no está firmada. En macOS, la primera vez hay que abrirla con
 > clic derecho → **Abrir**. Para distribuirla hará falta firma y notarización de Apple.
@@ -85,8 +83,39 @@ descargan desde la pestaña **Actions** → última ejecución → **Artifacts**
 ```bash
 npm run lint
 npm run build              # tipos + build de la interfaz
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## Integración continua
+
+El workflow de GitHub Actions está en `ci/github-build-workflow.yml` y **no se ejecuta
+mientras siga ahí**: las sesiones de Claude no pueden escribir en `.github/workflows/`, así
+que moverlo es un paso manual. Desde la web de GitHub, en un solo commit:
+
+1. Abre `ci/github-build-workflow.yml` y pulsa el lápiz (**Edit this file**).
+2. En el campo del nombre del archivo, borra con la tecla de retroceso hasta que desaparezca
+   `ci/`, y escribe `.github/workflows/build.yml` (cada `/` crea una carpeta).
+3. Pulsa **Commit changes**. El archivo se mueve, la carpeta `ci/` queda vacía y desaparece.
+
+O desde tu equipo:
+
+```bash
+git pull
+mkdir -p .github/workflows
+git mv ci/github-build-workflow.yml .github/workflows/build.yml
+git commit -m "Activate CI workflow"
+git push
+```
+
+Una vez movido, en cada push a `main` y en cada pull request:
+
+1. **Comprobaciones (Linux)**: lint, tipos, build de la interfaz, Clippy y tests de Rust.
+2. **Instaladores**: si lo anterior pasa, genera el `.dmg` de macOS (Intel y Apple Silicon)
+   y el `.exe` de Windows. Se descargan desde la pestaña **Actions** → ejecución →
+   **Artifacts**, y se guardan 30 días.
+
+También se puede lanzar a mano desde **Actions** → **CI** → **Run workflow**.
 
 ## Estructura
 

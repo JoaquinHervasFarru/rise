@@ -1,4 +1,15 @@
-name: Build desktop app
+# Integración continua de Rise from the Graveyard.
+#
+# Este archivo está aquí, en ci/, porque las sesiones de Claude no pueden escribir en
+# .github/workflows/. Para activarlo, muévelo a .github/workflows/build.yml (ver README,
+# sección «Integración continua»). Mientras siga en ci/, GitHub no lo ejecuta.
+#
+# Qué hace en cada push a main, en cada pull request y a mano desde la pestaña Actions:
+#   1. checks: lint, tipos, build de la interfaz, Clippy y tests de Rust en Linux (rápido).
+#   2. build: solo si checks pasa, genera los instaladores de macOS y Windows y los
+#      guarda como artefactos descargables de la ejecución.
+
+name: CI
 
 on:
   push:
@@ -7,12 +18,49 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: build-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  checks:
+    name: Comprobaciones (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bibliotecas de sistema de Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+      - run: npm run lint
+      - name: Tipos y build de la interfaz
+        run: npm run build
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests de Rust
+        run: cargo test --workspace
+
   build:
+    name: Instalador ${{ matrix.name }}
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
@@ -29,24 +77,29 @@ jobs:
             rust-targets: ''
             bundle: target/release/bundle/nsis/*.exe
             artifact: Rise-Windows
-    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust-targets }}
+
       - uses: Swatinem/rust-cache@v2
+
       - run: npm ci
-      - run: npm run lint
-      - run: cargo test --workspace
-      - run: npm run tauri build -- ${{ matrix.args }}
+      - name: Compilar y empaquetar
+        run: npm run tauri build -- ${{ matrix.args }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.bundle }}
           if-no-files-found: error
+          retention-days: 30
